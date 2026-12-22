@@ -213,6 +213,8 @@ test('renderConfigSource emits valid ESM, CJS and JSON', () => {
   assert.match(esm, /^export default \{/m);
   assert.match(esm, /name: 'O\\'Brien App'/);
   assert.match(esm, /\/\/ icon: '\.\/assets\/icon\.png'/);
+  // Optional-option hints stay inside the exported object.
+  assert.match(esm, /\n  \/\/ icon: '\.\/assets\/icon\.png',\n  \/\/ splash: .*\n  \/\/ theme: .*\n\};\n$/);
   const cjs = renderConfigSource(raw, { format: 'cjs' });
   assert.match(cjs, /^\/\*\* @type/);
   assert.match(cjs, /module\.exports = \{/);

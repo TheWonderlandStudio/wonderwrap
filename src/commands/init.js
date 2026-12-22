@@ -1,15 +1,12 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { CONFIG_FILENAMES, TARGETS } from '../constants.js';
+import { CONFIG_FILENAMES, PACKAGE_ID_RE, VERSION_RE } from '../constants.js';
 import { normalizeConfig } from '../config.js';
 import { ConfigError, UsageError, WonderWrapError } from '../errors.js';
 import { createLogger } from '../logger.js';
 import { isInteractive, createPrompter } from '../util/prompt.js';
 import { ensureDir } from '../util/fs.js';
-
-const PACKAGE_ID_RE = /^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+$/;
-const VERSION_RE = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 
 function toPackageSegment(value) {
   const cleaned = String(value || '')
@@ -118,11 +115,16 @@ export function renderConfigSource(raw, { format = 'esm' } = {}) {
   if (!raw.icon) comments.push(`${indent}// icon: './assets/icon.png',`);
   if (!raw.splash) comments.push(`${indent}// splash: { image: './assets/splash.png', backgroundColor: '#0f172a' },`);
   comments.push(`${indent}// theme: { background: '#0f172a', primary: '#6366f1' },`);
-  const commentBlock = comments.length ? `\n${comments.join('\n')}\n` : '\n';
   const header = `/** @type {import('wonderwrap').WonderWrapConfig} */\n// All options: https://github.com/TheWonderlandStudio/wonderwrap#configuration\n`;
 
   if (format === 'cjs') return `${header}module.exports = ${body};\n`;
-  if (format === 'esm') return `${header}export default ${body};${commentBlock}`;
+  if (format === 'esm') {
+    // Keep the optional-option hints inside the exported object so the file stays tidy.
+    const bodyLines = body.split('\n');
+    const closing = bodyLines.pop();
+    const documented = comments.length ? `${bodyLines.join('\n')}\n${comments.join('\n')}\n${closing}` : body;
+    return `${header}export default ${documented};\n`;
+  }
   return `${body}\n`;
 }
 
@@ -276,11 +278,10 @@ export async function init(options = {}) {
         answers.icon ||
         (await p.ask('App icon path (optional — press Enter for the WonderWrap default)', { defaultValue: '' })) ||
         null;
-      const defaultSplash = detected.hasDist ? '' : '';
       answers.splash =
         answers.splash ||
         (await p.ask('Splash image path (optional — press Enter for a generated splash)', {
-          defaultValue: defaultSplash,
+          defaultValue: '',
         })) ||
         null;
     } finally {
@@ -354,4 +355,3 @@ export async function init(options = {}) {
   return { configPath: targetFile, config: normalized, raw, directory: targetDir, gitignoreUpdated };
 }
 
-export { PACKAGE_ID_RE, VERSION_RE, TARGETS };

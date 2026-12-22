@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { DEFAULT_FORMATS, TARGETS, TARGET_FORMATS, TARGET_LABELS } from '../constants.js';
+import { DEFAULT_FORMATS, PACKAGE_ID_RE, TARGETS, TARGET_FORMATS, TARGET_LABELS, VERSION_RE } from '../constants.js';
 import { defaultRegistry } from '../drivers/index.js';
 
 export const MAX_LOG_LINES = 800;
@@ -10,9 +10,6 @@ export const WIZARD_FIELDS = [
   { key: 'version', label: 'Version', max: 32 },
   { key: 'url', label: 'Web URL', max: 300 },
 ];
-
-const PACKAGE_ID_RE = /^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+$/;
-const VERSION_RE = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 
 export function sameFormats(a = [], b = []) {
   return a.length === b.length && a.every((format) => b.includes(format));

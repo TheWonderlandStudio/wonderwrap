@@ -6,10 +6,12 @@ import {
   CONFIG_FILENAMES,
   DEFAULT_FORMATS,
   FORMAT_ALIASES,
+  PACKAGE_ID_RE,
   TARGET_ALIASES,
   TARGET_FORMATS,
   TARGETS,
   TOOL_VERSIONS,
+  VERSION_RE,
 } from './constants.js';
 import { ConfigError, UsageError } from './errors.js';
 import { normalizeHex } from './util/color.js';
@@ -331,7 +333,7 @@ export function normalizeConfig(rawInput, { baseDir = process.cwd() } = {}) {
     fail('packageId', 'is required, for example "com.example.myapp".');
   }
   const packageId = raw.packageId.trim();
-  if (!/^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+$/.test(packageId)) {
+  if (!PACKAGE_ID_RE.test(packageId)) {
     fail(
       'packageId',
       'must be a reverse-DNS identifier with at least two segments, each starting with a letter and using only letters and digits (for example "com.example.myapp").',
@@ -340,7 +342,7 @@ export function normalizeConfig(rawInput, { baseDir = process.cwd() } = {}) {
   if (packageId.length > 150) fail('packageId', 'must be 150 characters or fewer.');
 
   const version = raw.version === undefined ? '1.0.0' : String(raw.version);
-  if (!/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(version)) {
+  if (!VERSION_RE.test(version)) {
     fail('version', 'must use three numeric parts such as "1.0.0" (pre-release suffixes are not supported by all stores).');
   }
   const [, minorPart, patchPart] = version.split('.').map((part) => Number.parseInt(part, 10));

@@ -641,7 +641,7 @@ npm run smoke            # CLI --help
 
 ## Contributing
 
-Issues and pull requests are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: fork, create a branch, keep the code dependency-free (ESM, `node:test`), make sure `npm test` passes, and describe what you verified (real builds on which OS) in the PR.
+Issues and pull requests are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: fork, create a branch, keep runtime dependencies minimal (ESM, `node:test`; only `sharp` is used for image work), make sure `npm test` passes, and describe what you verified (real builds on which OS) in the PR.
 
 ## License
 

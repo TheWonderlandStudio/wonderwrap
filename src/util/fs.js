@@ -176,11 +176,6 @@ export function versionCodeFrom(version) {
   return major * 10000 + minor * 100 + patch;
 }
 
-export function stamp(date = new Date()) {
-  const pad = (n, len = 2) => String(n).padStart(len, '0');
-  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-}
-
 export function truncate(value, length) {
   const text = String(value ?? '');
   return text.length <= length ? text : `${text.slice(0, Math.max(0, length - 1))}…`;

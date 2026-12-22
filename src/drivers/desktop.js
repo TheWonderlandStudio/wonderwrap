@@ -1,4 +1,3 @@
-import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { generateDesktopIcons } from '../assets.js';
 import { BuildError } from '../errors.js';
@@ -249,8 +248,3 @@ export async function buildDesktop(ctx) {
   return artifacts;
 }
 
-/** Read built desktop artifacts from disk (used by tests/diagnostics). */
-export async function listBundleFiles(dir) {
-  const entries = await fsp.readdir(dir, { withFileTypes: true }).catch(() => []);
-  return entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
-}
