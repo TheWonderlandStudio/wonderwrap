@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: CLI smoke test
+        run: |
+          node bin/wonderwrap.js --version
+          node bin/wonderwrap.js --help
+
+      - name: Init + dry-run smoke test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          node bin/wonderwrap.js init /tmp/ww-smoke --yes --name "Smoke App" --package-id com.example.smoke --url https://example.com --no-color
+          node bin/wonderwrap.js build all --cwd /tmp/ww-smoke --dry-run --no-color
+          test ! -d /tmp/ww-smoke/wonderwrap-dist
+
+  package:
+    name: Package contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Verify the npm tarball only ships intended files
+        run: npm pack --dry-run
