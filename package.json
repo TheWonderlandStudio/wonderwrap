@@ -1,0 +1,63 @@
+{
+  "name": "wonderwrap",
+  "version": "0.1.0",
+  "description": "Turn any web app into installable Android, iOS, Windows, macOS and Linux apps with one command.",
+  "keywords": [
+    "wonderwrap",
+    "packaging",
+    "webview",
+    "tauri",
+    "android",
+    "ios",
+    "desktop",
+    "apk",
+    "aab",
+    "ipa",
+    "dmg",
+    "appimage",
+    "deb",
+    "rpm",
+    "cli"
+  ],
+  "homepage": "https://github.com/TheWonderlandStudio/wonderwrap#readme",
+  "bugs": {
+    "url": "https://github.com/TheWonderlandStudio/wonderwrap/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheWonderlandStudio/wonderwrap.git"
+  },
+  "license": "MIT",
+  "author": "TheWonderlandStudio",
+  "type": "module",
+  "bin": {
+    "wonderwrap": "bin/wonderwrap.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./src/index.d.ts",
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "CONTRIBUTING.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "smoke": "node bin/wonderwrap.js --help",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

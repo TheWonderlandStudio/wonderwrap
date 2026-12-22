@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# WonderWrap runtime state and build output
+.wonderwrap/
+wonderwrap-dist/
+*.tsbuildinfo
+
+# Test artifacts
+coverage/
+.tmp/
+test/**/tmp/
+*.log
+
+# Packing
+*.tgz
+.wonderwrap-pack/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local assistant metadata
+.freebuff/
