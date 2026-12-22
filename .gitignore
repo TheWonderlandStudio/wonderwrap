@@ -21,6 +21,3 @@ test/**/tmp/
 Thumbs.db
 .idea/
 .vscode/
-
-# Local assistant metadata
-.freebuff/

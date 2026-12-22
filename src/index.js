@@ -62,3 +62,4 @@ export { ToolchainService, toolLabel, linuxDependencyCommands } from './toolchai
 export { prepareWeb } from './web.js';
 export { generateAndroidIcons, generateDesktopIcons, generateIosAssets } from './assets.js';
 export { parseCommandArgs, runCli } from './cli.js';
+export { assertInteractive, runTui } from './tui/index.js';

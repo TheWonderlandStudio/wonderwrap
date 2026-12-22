@@ -6,9 +6,12 @@ import { VERSION } from './constants.js';
 import { CancelledError, UsageError, WonderWrapError } from './errors.js';
 import { commandHelp, generalHelp } from './help.js';
 import { createLogger } from './logger.js';
+import { runTui } from './tui/index.js';
 import { isInteractive } from './util/prompt.js';
 
-const COMMANDS = ['init', 'build', 'setup', 'doctor', 'clean', 'help'];
+const COMMANDS = ['init', 'build', 'setup', 'doctor', 'clean', 'tui', 'help'];
+
+const COMMAND_ALIASES = { ui: 'tui' };
 
 const COMMON_VALUE = { config: 'string', cwd: 'string', color: 'boolean', 'no-color': 'boolean', verbose: 'boolean', help: 'boolean', h: 'boolean' };
 
@@ -47,6 +50,7 @@ const SCHEMAS = {
   doctor: { ...COMMON_VALUE },
   setup: { ...COMMON_VALUE },
   clean: { ...COMMON_VALUE, output: 'boolean', all: 'boolean' },
+  tui: { ...COMMON_VALUE },
   help: { ...COMMON_VALUE },
 };
 
@@ -57,6 +61,7 @@ const SHORT_ALIASES = {
   doctor: { c: 'config', h: 'help' },
   setup: { c: 'config', h: 'help' },
   clean: { c: 'config', h: 'help' },
+  tui: { c: 'config', h: 'help' },
 };
 
 const BOOLEAN_LONG = new Set(['color', 'no-color', 'verbose', 'help', 'yes', 'force', 'dry-run', 'no-setup', 'no-web-build', 'no-hooks', 'output', 'all']);
@@ -197,7 +202,7 @@ export async function runCli(argv, io = {}) {
         hint: 'Run "wonderwrap --help" for usage.',
       });
     }
-    command = first;
+    command = COMMAND_ALIASES[first] || first;
     if (!COMMANDS.includes(command)) {
       throw new UsageError(`Unknown command "${command}".`, {
         hint: `Available commands: ${COMMANDS.join(', ')}. Run "wonderwrap --help" for usage.`,
@@ -208,7 +213,7 @@ export async function runCli(argv, io = {}) {
     if (command === 'help') {
       const name = tokens.find((token) => !token.startsWith('-')) || null;
       if (name) {
-        const text = commandHelp(name);
+        const text = commandHelp(COMMAND_ALIASES[name] || name);
         if (!text) {
           throw new UsageError(`Unknown command "${name}".`, { hint: `Available commands: ${COMMANDS.join(', ')}.` });
         }
@@ -288,6 +293,14 @@ export async function runCli(argv, io = {}) {
       logger.banner(`v${VERSION}`);
       const result = await setup({ ...common, targets: positionals, env: process.env });
       return result.ok ? 0 : 1;
+    }
+
+    if (command === 'tui') {
+      return await runTui({
+        cwd,
+        configPath: flags.config,
+        color: flags.color === false ? false : undefined,
+      });
     }
 
     if (command === 'clean') {

@@ -198,6 +198,10 @@ export interface TargetResult {
   reason?: string;
   durationMs?: number;
   error?: { message: string; code: string; hint: string | null };
+  /** Dry-run only: tool check results for the target. */
+  tools?: Array<{ id: string; ok: boolean; version: string | null }>;
+  /** Dry-run only: formats that would be produced. */
+  outputs?: string[];
 }
 
 export interface BuildSummary {
@@ -237,6 +241,8 @@ export interface BuildOptions {
   targets?: string | string[];
   /** Format override; only valid with a single target. */
   formats?: string | string[];
+  /** Per-target format overrides, for example `{ android: ['apk', 'aab'], windows: ['msi'] }`. */
+  targetFormats?: Record<string, string | string[]>;
   /** Override the output directory. */
   outputDir?: string;
   /** Set false to disable automatic toolchain installation. */
@@ -252,7 +258,42 @@ export interface BuildOptions {
   registry?: DriverRegistry;
   toolchainFactory?: (options: Record<string, unknown>) => ToolchainServiceLike;
   shellRunner?: (command: string, options?: Record<string, unknown>) => Promise<CommandResult>;
+  /** Optional progress callback used by the TUI; errors thrown here are ignored. */
+  onProgress?: (event: BuildProgressEvent) => void;
 }
+
+export type BuildProgressEvent =
+  | {
+      type: 'start';
+      dryRun: boolean;
+      configPath: string;
+      configDir: string;
+      outputDir: string;
+      targets: Array<{ target: Target; label: string; formats: string[]; supported: boolean; reason: string | null }>;
+    }
+  | { type: 'phase'; phase: string; message?: string }
+  | { type: 'target-start'; target: Target; label: string; formats: string[] }
+  | {
+      type: 'target-done';
+      target: Target;
+      label: string;
+      formats: string[];
+      status: 'built' | 'planned';
+      artifacts?: Artifact[];
+      durationMs?: number;
+      tools?: Array<{ id: string; ok: boolean; version: string | null }>;
+      outputs?: string[];
+    }
+  | { type: 'target-skipped'; target: Target; label?: string; reason: string | null }
+  | {
+      type: 'target-failed';
+      target: Target;
+      label?: string;
+      formats?: string[];
+      error: { message: string; code: string; hint: string | null };
+      durationMs?: number;
+    }
+  | { type: 'done'; ok: boolean; dryRun: boolean; summary: BuildSummary };
 
 export function build(options?: BuildOptions): Promise<BuildSummary>;
 
@@ -425,3 +466,51 @@ export function commandHelp(command: string): string | null;
 export function generalHelp(): string;
 export function runCli(argv: string[], io?: { stdout?: NodeJS.WritableStream; stderr?: NodeJS.WritableStream }): Promise<number>;
 export function parseCommandArgs(command: string, tokens: string[]): { flags: Record<string, unknown>; positionals: string[] };
+
+export interface TuiStream {
+  isTTY?: boolean;
+  columns?: number;
+  rows?: number;
+  write(chunk: string): unknown;
+  on?(event: string, listener: (...args: unknown[]) => void): unknown;
+  off?(event: string, listener: (...args: unknown[]) => void): unknown;
+  removeListener?(event: string, listener: (...args: unknown[]) => void): unknown;
+  setRawMode?(mode: boolean): unknown;
+  resume?(): unknown;
+  pause?(): unknown;
+  setEncoding?(encoding: string): unknown;
+}
+
+export interface TuiOptions {
+  cwd?: string;
+  configPath?: string;
+  color?: boolean;
+  /** Force the TUI without checking TTYs (mainly for tests). */
+  force?: boolean;
+  ascii?: boolean;
+  platform?: NodeJS.Platform;
+  arch?: string;
+  env?: Record<string, string | undefined>;
+  input?: TuiStream;
+  output?: TuiStream;
+  width?: number;
+  height?: number;
+  tickMs?: number;
+  clock?: () => number;
+  buildFn?: typeof build;
+  doctorFn?: typeof doctor;
+  setupFn?: typeof setup;
+  cleanFn?: typeof clean;
+  initFn?: typeof init;
+  loadConfigFn?: typeof loadConfig;
+}
+
+/** Run the interactive terminal UI and resolve with the process exit code. */
+export function runTui(options?: TuiOptions): Promise<number>;
+
+/** Throw a UsageError when stdin/stdout are not interactive terminals. */
+export function assertInteractive(options?: {
+  input?: { isTTY?: boolean };
+  output?: { isTTY?: boolean };
+  env?: Record<string, string | undefined>;
+}): void;

@@ -96,6 +96,7 @@ export async function build(options = {}) {
     configPath,
     targets = [],
     formats,
+    targetFormats,
     outputDir,
     setup,
     dryRun = false,
@@ -108,7 +109,17 @@ export async function build(options = {}) {
     registry = defaultRegistry,
     toolchainFactory,
     shellRunner = runShell,
+    onProgress,
   } = options;
+
+  const notify = (event) => {
+    if (typeof onProgress !== 'function') return;
+    try {
+      onProgress(event);
+    } catch {
+      // Progress callbacks are informational and must never break a build.
+    }
+  };
 
   const startedAt = Date.now();
   const loaded = await loadConfig({ cwd, configPath });
@@ -123,15 +134,32 @@ export async function build(options = {}) {
       hint: 'Set platform formats in your WonderWrap config instead, for example android.formats: ["apk", "aab"].',
     });
   }
+  let perTargetFormats = null;
+  if (targetFormats !== undefined && targetFormats !== null) {
+    if (typeof targetFormats !== 'object' || Array.isArray(targetFormats)) {
+      throw new UsageError('"targetFormats" must be an object mapping target names to format lists, for example { android: ["apk", "aab"] }.');
+    }
+    perTargetFormats = {};
+    for (const [key, value] of Object.entries(targetFormats)) {
+      const ids = expandTargets([key]);
+      if (ids.length !== 1) throw new UsageError(`"targetFormats" must map single targets to format lists (received "${key}").`);
+      perTargetFormats[ids[0]] = value;
+    }
+  }
 
   const entries = targetIds.map((id) => {
     const driver = registry.get(id);
     if (!driver) throw new UsageError(`No driver is registered for target "${id}".`);
+    const override = perTargetFormats && Object.hasOwn(perTargetFormats, id)
+      ? perTargetFormats[id]
+      : targetIds.length === 1
+        ? formats
+        : undefined;
     return {
       target: id,
       label: driver.label || TARGET_LABELS[id] || id,
       driver,
-      formats: resolveTargetFormats(config, id, targetIds.length === 1 ? formats : undefined),
+      formats: resolveTargetFormats(config, id, override),
       support: driver.support(platform),
     };
   });
@@ -161,6 +189,21 @@ export async function build(options = {}) {
     durationMs: 0,
   };
 
+  notify({
+    type: 'start',
+    dryRun,
+    configPath: loaded.path,
+    configDir: loaded.dir,
+    outputDir: config.outputDir,
+    targets: entries.map((entry) => ({
+      target: entry.target,
+      label: entry.label,
+      formats: entry.formats,
+      supported: entry.support.supported,
+      reason: entry.support.supported ? null : entry.support.reason,
+    })),
+  });
+
   if (dryRun) {
     const toolchains = createService();
     logger.blank();
@@ -169,8 +212,10 @@ export async function build(options = {}) {
         summary.targets.push({ target: entry.target, label: entry.label, formats: entry.formats, status: 'skipped', reason: entry.support.reason });
         summary.skipped.push({ target: entry.target, reason: entry.support.reason });
         logger.warn(`${entry.label}: skipped — ${entry.support.reason}`);
+        notify({ type: 'target-skipped', target: entry.target, label: entry.label, reason: entry.support.reason });
         continue;
       }
+      notify({ type: 'target-start', target: entry.target, label: entry.label, formats: entry.formats });
       logger.step(`${entry.label} · ${entry.formats.join(', ')}`);
       const tools = entry.driver.tools({ config, target: entry.target, formats: entry.formats }) || [];
       const toolResults = [];
@@ -187,17 +232,29 @@ export async function build(options = {}) {
         }
       }
       const toolLabels = tools.map((tool) => tool.id);
+      const outputs = ['apk', 'aab', 'ipa', 'exe', 'msi', 'dmg', 'appimage', 'deb', 'rpm'].filter((format) => entry.formats.includes(format));
       summary.targets.push({
         target: entry.target,
         label: entry.label,
         formats: entry.formats,
         status: 'planned',
         tools: toolResults,
-        outputs: ['apk', 'aab', 'ipa', 'exe', 'msi', 'dmg', 'appimage', 'deb', 'rpm'].filter((format) => entry.formats.includes(format)),
+        outputs,
         toolIds: toolLabels,
+      });
+      notify({
+        type: 'target-done',
+        target: entry.target,
+        label: entry.label,
+        formats: entry.formats,
+        status: 'planned',
+        tools: toolResults,
+        outputs,
+        durationMs: 0,
       });
     }
     summary.durationMs = Date.now() - startedAt;
+    notify({ type: 'done', ok: true, dryRun: true, summary });
     logger.blank();
     logger.info('Dry run — no files were built and no tools were installed.');
     logger.info(`Output directory: ${config.outputDir}`);
@@ -206,9 +263,11 @@ export async function build(options = {}) {
   }
 
   if (hooks && config.hooks.beforeBuild.length > 0) {
+    notify({ type: 'phase', phase: 'hooks', message: 'Running beforeBuild hooks' });
     await runHooks(config.hooks.beforeBuild, 'before-build', config, logger, env, shellRunner);
   }
 
+  notify({ type: 'phase', phase: 'web', message: config.web.mode === 'dist' ? 'Preparing local web build' : `Using remote web app: ${config.web.url}` });
   if (config.web.mode === 'dist') {
     logger.step('Preparing local web build');
   } else {
@@ -226,10 +285,12 @@ export async function build(options = {}) {
       logger.warn(`${entry.label}: skipped — ${entry.support.reason}`);
       summary.targets.push({ target: entry.target, label: entry.label, formats: entry.formats, status: 'skipped', reason: entry.support.reason });
       summary.skipped.push({ target: entry.target, reason: entry.support.reason });
+      notify({ type: 'target-skipped', target: entry.target, label: entry.label, reason: entry.support.reason });
       continue;
     }
     logger.blank();
     logger.step(`Building ${entry.label} (${entry.formats.join(', ')})`);
+    notify({ type: 'target-start', target: entry.target, label: entry.label, formats: entry.formats });
     const targetStarted = Date.now();
     try {
       const built = await entry.driver.build({
@@ -245,6 +306,7 @@ export async function build(options = {}) {
         options: { skipWebBuild, dryRun },
       });
       const artifacts = Array.isArray(built) ? built : [];
+      const durationMs = Date.now() - targetStarted;
       summary.artifacts.push(...artifacts);
       summary.targets.push({
         target: entry.target,
@@ -252,11 +314,13 @@ export async function build(options = {}) {
         formats: entry.formats,
         status: 'built',
         artifacts,
-        durationMs: Date.now() - targetStarted,
+        durationMs,
       });
+      notify({ type: 'target-done', target: entry.target, label: entry.label, formats: entry.formats, status: 'built', artifacts, durationMs });
       logger.success(`${entry.label}: built ${artifacts.length} artifact${artifacts.length === 1 ? '' : 's'}`);
     } catch (error) {
       summary.ok = false;
+      const durationMs = Date.now() - targetStarted;
       const normalized = {
         message: error?.message || String(error),
         code: error?.code || 'BUILD_ERROR',
@@ -268,9 +332,10 @@ export async function build(options = {}) {
         formats: entry.formats,
         status: 'failed',
         error: normalized,
-        durationMs: Date.now() - targetStarted,
+        durationMs,
       });
       summary.failed.push({ target: entry.target, error: normalized });
+      notify({ type: 'target-failed', target: entry.target, label: entry.label, formats: entry.formats, error: normalized, durationMs });
       logger.error(`${entry.label} build failed: ${normalized.message}`);
       if (normalized.hint) {
         logger.detail(normalized.hint.split('\n').join('\n  '));
@@ -305,6 +370,8 @@ export async function build(options = {}) {
   if (summary.targets.some((entry) => entry.status === 'built' || entry.status === 'failed')) {
     printSummary(summary, config, logger);
   }
+
+  notify({ type: 'done', ok: summary.ok, dryRun: false, summary });
 
   if (!summary.ok) {
     const failedLabels = summary.failed.map((entry) => entry.target).join(', ');

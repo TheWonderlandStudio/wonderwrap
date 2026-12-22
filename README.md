@@ -156,6 +156,7 @@ wonderwrap build [targets...] [options]   Package the app; defaults to this host
 wonderwrap setup [targets...]             Install missing build toolchains
 wonderwrap doctor [targets...]            Check toolchains without changing anything
 wonderwrap clean [options]                Remove generated projects, staged assets and logs
+wonderwrap tui                            Interactive terminal UI (alias: ui)
 wonderwrap help [command]                 Show help
 ```
 
@@ -233,6 +234,10 @@ Removes generated native projects, staged web assets and logs (`.wonderwrap/andr
 
 - `--output` — also remove the configured output directory.
 - `--all` — remove the entire work directory (`.wonderwrap`), including keys.
+
+### `wonderwrap tui`
+
+Opens an interactive dashboard in the terminal (needs a real TTY; also available as `wonderwrap ui`). Pick targets, toggle formats, and run builds, `doctor`, `setup` or `clean` without typing full commands. Build output streams live into a scrollable log pane. With no config in the folder, press `n` for a short new-project wizard. Use `wonderwrap build` in scripts and CI. Set `WONDERWRAP_ASCII=1` for plain ASCII symbols. Press `?` inside the TUI for the full key list.
 
 ---
 
@@ -616,6 +621,7 @@ src/
   assets.js               Icon/splash rendering (.png, .ico, .icns, Xcode assets)
   web.js                  Web build command + dist staging
   commands/               init, setup, doctor, clean
+  tui/                    Interactive terminal UI (state reducer, keys, renderer)
   drivers/                android, ios, desktop (Tauri), shared helpers, registry
   util/                   exec, fs, zip, download, prompt, colour
   help.js                 CLI help text

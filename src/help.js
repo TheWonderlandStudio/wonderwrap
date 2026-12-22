@@ -9,6 +9,7 @@ Usage
   wonderwrap setup [targets...]
   wonderwrap doctor [targets...]
   wonderwrap clean [options]
+  wonderwrap tui
   wonderwrap help [command]
 
 Targets and formats
@@ -25,6 +26,7 @@ Commands
   setup     Install missing build toolchains
   doctor    Check toolchains without changing your machine
   clean     Remove generated projects, staged assets and logs
+  tui       Interactive terminal UI: pick targets and formats, build, doctor, setup
 
 Global options
   -c, --config <file>   Config file (default: wonderwrap.config.mjs)
@@ -42,6 +44,7 @@ Examples
   wonderwrap build all --yes
   wonderwrap build --dry-run
   wonderwrap doctor
+  wonderwrap tui
   wonderwrap clean --output
 
 Docs: https://github.com/TheWonderlandStudio/wonderwrap#readme`;
@@ -140,6 +143,40 @@ Options
   --output       Also remove the configured output directory
   --all          Remove the entire work directory (.wonderwrap), including keys
   --config, --cwd, --verbose, --no-color, -h/--help`;
+    case 'tui':
+      return `wonderwrap tui
+
+Open the interactive terminal dashboard (also available as "wonderwrap ui").
+It needs a real terminal; use "wonderwrap build" in scripts and CI.
+
+Dashboard keys
+  ↑/↓ or k/j        Move between targets
+  Space / Enter     Toggle the highlighted target
+  ←/→ or h/l        Cycle output formats (apk → aab → apk+aab, exe → msi → exe+msi, …)
+  a                 Select all buildable targets, or none
+  b                 Build the selected targets with live progress and logs
+  d                 Run doctor for the selected targets
+  s                 Install missing toolchains for the selected targets
+  x                 Clean generated files (asks first)
+  t                 Toggle dry run (plan and tool status only; changes nothing)
+  u                 Toggle automatic toolchain setup
+  n                 New project wizard (when no config exists yet)
+  r                 Reload the config from disk
+  ?                 Show in-app help
+  q                 Quit
+
+Run screen
+  ↑/↓ / PgUp PgDn   Scroll logs        End   Follow logs
+  Enter / Esc       Back to dashboard when finished
+  Ctrl+C            Quit (exit code 130)
+
+Options
+  --config <file>   Config file to load (default: discovered from --cwd)
+  --cwd <dir>       Project directory
+  --no-color        Disable colour (forced with NO_COLOR)
+  -h, --help        Show this help
+
+Set WONDERWRAP_ASCII=1 for plain ASCII symbols instead of Unicode glyphs.`;
     case 'help':
       return generalHelp();
     default:
