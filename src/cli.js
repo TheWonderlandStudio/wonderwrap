@@ -299,6 +299,9 @@ export async function runCli(argv, io = {}) {
       return await runTui({
         cwd,
         configPath: flags.config,
+        input: io.stdin || process.stdin,
+        output: stdout,
+        env: io.env || process.env,
         color: flags.color === false ? false : undefined,
       });
     }

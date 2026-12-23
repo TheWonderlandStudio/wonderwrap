@@ -162,7 +162,8 @@ function hot(st, text) {
 
 function header(state, st, g, title, right = '') {
   const left = ` ${st.brand('WonderWrap')} ${st.dim(`v${state.version || VERSION}`)}  ${st.dim(g.bullet)}  ${title}`;
-  const gap = Math.max(1, state.width - visibleLength(left) - visibleLength(right) - 1);
+  // Keep one spare column so the runtime never truncates the right-hand status.
+  const gap = Math.max(1, state.width - 1 - visibleLength(left) - visibleLength(right) - 1);
   const separator = st.dim(g.hline.repeat(Math.max(0, state.width - 1)));
   return [`${left}${' '.repeat(gap)}${right} `, separator];
 }
