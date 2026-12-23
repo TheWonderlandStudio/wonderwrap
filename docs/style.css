@@ -1,4 +1,4 @@
-/* WonderWrap — shared studio shell + docs content (no page scroll) */
+/* WonderWrap shared studio shell and docs content (no page scroll) */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
@@ -47,7 +47,7 @@ button { font: inherit; }
 .skip:focus { top: 16px; }
 
 /* ============================================================
-   Studio shell — 97% × 96% rounded frame, video backdrop, chrome
+   Studio shell: 97% x 96% rounded frame, video backdrop, chrome
    (same structure as the studio landing page; the page never scrolls)
    ============================================================ */
 .background {
@@ -351,28 +351,32 @@ button { font: inherit; }
 .copy-btn.copied { background: var(--white); color: var(--black); border-color: var(--white); }
 
 /* ============================================================
-   Docs — centered shell panel: black sidebar + white scroller
+   Docs: full-screen panel with a black sidebar and white scroller
    ============================================================ */
+.docs-page .card,
+.docs-page .nav-card,
+.docs-page .side-tab,
+.docs-page .social-tabs { display: none; }
+
 .docs-panel {
   position: absolute;
-  top: 88px;
-  left: 24px;
-  right: 148px;
-  bottom: 24px;
-  z-index: 2;
+  inset: 0;
+  z-index: 4;
   display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
-  gap: 12px;
-  max-width: 1340px;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  height: 100%;
   min-height: 0;
 }
 
 .docs-side {
   background: var(--black);
   color: var(--white);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
-  padding: 22px 20px 20px;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  padding: 26px 22px 22px;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -440,10 +444,16 @@ button { font: inherit; }
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-.docs-side-foot .btn-primary {
+.docs-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.docs-side-foot .btn-primary,
+.docs-side-foot .btn-ghost {
   align-self: flex-start;
-  font-size: 12.5px;
-  padding: 10px 16px;
+  font-size: 12px;
+  padding: 10px 14px;
 }
 .docs-side-foot p {
   font-size: 10.5px;
@@ -455,8 +465,8 @@ button { font: inherit; }
   position: relative;
   background: var(--white);
   color: var(--black);
-  border-radius: 6px;
-  padding: 30px 34px 32px;
+  border-radius: 0;
+  padding: 36px clamp(24px, 3.4vw, 64px) 40px;
   overflow-y: auto;
   overflow-x: hidden;
   min-width: 0;
@@ -975,9 +985,9 @@ button { font: inherit; }
 }
 
 @media (max-width: 1100px) {
-  .docs-panel { top: 72px; left: 16px; right: 138px; bottom: 16px; grid-template-columns: 220px minmax(0, 1fr); }
-  .docs-side { padding: 18px 16px; }
-  .docs-scroll { padding: 24px 24px 26px; }
+  .docs-panel { grid-template-columns: 240px minmax(0, 1fr); }
+  .docs-side { padding: 20px 16px; }
+  .docs-scroll { padding: 28px 24px 30px; }
 }
 
 @media (max-width: 1020px) {
@@ -996,13 +1006,10 @@ button { font: inherit; }
   .menu-panel { top: 62px; right: 16px; }
 
   .docs-panel {
-    top: 62px;
-    left: 12px;
-    right: 42px;
-    bottom: 12px;
+    inset: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    gap: 8px;
+    gap: 0;
   }
   .docs-side {
     padding: 10px 12px;
@@ -1011,7 +1018,9 @@ button { font: inherit; }
     align-items: center;
     gap: 8px 12px;
     overflow: visible;
-    border-radius: 4px;
+    border-radius: 0;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   }
   .docs-side .hero-kicker,
   .docs-lead,
@@ -1035,7 +1044,7 @@ button { font: inherit; }
     flex: none;
   }
   .docs-nav a::before { display: none; }
-  .docs-scroll { border-radius: 4px; padding: 18px 16px 22px; }
+  .docs-scroll { border-radius: 0; padding: 18px 16px 22px; }
   .section { padding: 32px 0; }
   .lede { font-size: 15px; }
   .targets-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1061,7 +1070,6 @@ button { font: inherit; }
   .hero-cta { gap: 8px; }
   .hero-cta .btn-primary,
   .hero-cta .btn-ghost { flex: 1 1 auto; padding: 11px 14px; font-size: 13px; }
-  .docs-panel { left: 10px; right: 38px; top: 58px; bottom: 10px; gap: 6px; }
   .docs-title { font-size: 19px; }
   .docs-side { padding: 8px 10px; gap: 8px; }
   .docs-nav a { padding: 5px 7px; }

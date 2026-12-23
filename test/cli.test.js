@@ -153,7 +153,7 @@ test('CLI init + build --dry-run + clean flow', async (t) => {
   const buildCode = await runCli(['build', 'all', '--dry-run', '--cwd', dir, '--no-color'], buildIo);
   assert.equal(buildCode, 0, buildIo.stderrText());
   const output = buildIo.stdoutText();
-  assert.match(output, /Dry run — no files were built and no tools were installed\./);
+  assert.match(output, /Dry run: no files were built and no tools were installed\./);
   assert.match(output, /Android/);
   assert.match(output, /Output directory:/);
   assert.equal(await exists(path.join(dir, 'wonderwrap-dist')), false);

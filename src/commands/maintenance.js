@@ -62,7 +62,7 @@ export async function doctor({
     if (!support.supported) {
       incompatibleCount += 1;
       results.push({ target, status: 'incompatible', reason: support.reason, tools: [] });
-      logger.warn(`${label} · ${formats.join(', ')} — not buildable on this host`);
+      logger.warn(`${label} · ${formats.join(', ')}: not buildable on this host`);
       logger.detail(support.reason);
       continue;
     }
@@ -77,7 +77,7 @@ export async function doctor({
         const detail = [info.version, info.source ? `(${info.source})` : info.skipped ? '(not needed on this host)' : '']
           .filter(Boolean)
           .join(' ');
-        logger.detail(`✔ ${toolName}${detail ? ` — ${detail}` : ''}`);
+        logger.detail(`✔ ${toolName}${detail ? `: ${detail}` : ''}`);
         toolResults.push({ id: tool.id, ok: true, version: info.version || null });
       } else {
         missingCount += 1;
@@ -133,7 +133,7 @@ export async function setup({
     const support = driver.support(platform);
     if (!support.supported) {
       skippedTargets.push({ target, reason: support.reason });
-      logger.warn(`${label}: skipped — ${support.reason}`);
+      logger.warn(`${label}: skipped: ${support.reason}`);
       continue;
     }
     logger.blank();

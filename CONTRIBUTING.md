@@ -31,12 +31,12 @@ To use your checkout from another project, run `npm link` in the repository and 
 - **Minimal dependencies.** `sharp` is the only runtime dependency. Test code uses Node's built-in `node:test` and `node:assert/strict`; do not add test frameworks, linters or bundlers without prior discussion.
 - **Small, pure helpers where possible.** Version parsers, config normalisation, artifact naming, zip extraction and similar logic are exported so they can be tested directly.
 - **Clear, actionable errors.** Throw `WonderWrapError` subclasses (`ConfigError`, `UsageError`, `BuildError`, `ToolchainError`, `SetupRequiredError`, `UnsupportedHostError`, `CancelledError`) with a helpful `hint` when there is a concrete next step. Never print secrets (passwords, keystore contents) to logs or errors.
-- **Cross-platform paths.** Use `node:path` and the helpers in `src/util/fs.js` (`toPosix`, `ensureDir`, `writeFileEnsure`, …). Remember Windows needs `.bat`/`.cmd` handling in `src/util/exec.js` — never use `shell: true` with unsanitised input.
+- **Cross-platform paths.** Use `node:path` and the helpers in `src/util/fs.js` (`toPosix`, `ensureDir`, `writeFileEnsure`, …). Remember Windows needs `.bat`/`.cmd` handling in `src/util/exec.js`. Never use `shell: true` with unsanitised input.
 - **Generated projects stay plain and readable.** Drivers under `src/drivers/` write normal Gradle / Xcode / Cargo projects. Keep generated projects free of runtime plugins or dependencies that are not strictly needed, and keep release output compact.
 - **Tests for every behaviour change.** Add or update tests in `test/`. Use `test/helpers.js` (`tempDir`, `makeConfig`, `makeDist`, stub runners) and avoid touching the network or real toolchains in tests.
 - **No unrelated reformatting.** Match the existing style (2-space indent, single quotes, semicolons, trailing commas in multiline literals).
 - **Keep the TUI dependency-free and testable.** Terminal logic belongs in `state.js` (pure reducer returning `{ state, effect }`), `render.js` (state → lines) and `keys.js` (byte chunks → key names); `index.js` only wires I/O and effects. New keys, screens or progress events need reducer tests in `test/tui-state.test.js`, render tests in `test/tui-render.test.js` and, when they touch terminal I/O, fake-TTY tests in `test/tui-runtime.test.js`. Runtime tests must pass an explicit `platform` to `runTui` (or pin it in the helper) so they behave the same on Linux, macOS and Windows CI.
-- **Stay monochrome.** The TUI's visual language mirrors [The Wonderland Studio](https://thewonderlandstudio.pages.dev/): bold, dim, underline and inverse-video only — no foreground colour hues. Use the styler helpers in `render.js` (`st.brand` for inverse pills, `st.bold`, `st.dim`, `st.underline`, `st.red`) instead of raw ANSI codes, and keep `--no-color` output free of escape sequences.
+- **Stay monochrome.** The TUI's visual language mirrors [The Wonderland Studio](https://thewonderlandstudio.pages.dev/): bold, dim, underline and inverse-video only, with no foreground colour hues. Use the styler helpers in `render.js` (`st.brand` for inverse pills, `st.bold`, `st.dim`, `st.underline`, `st.red`) instead of raw ANSI codes, and keep `--no-color` output free of escape sequences.
 
 ### Layout
 
@@ -59,7 +59,7 @@ To use your checkout from another project, run `npm link` in the repository and 
 ### Adding a target driver
 
 1. Implement a driver object: `{ id, label, support(platform), tools({ config, formats }), build(ctx) }`.
-2. `support(platform)` must return `{ supported: true }` or `{ supported: false, reason }` — use `supportFor` from `src/drivers/shared.js`.
+2. `support(platform)` must return `{ supported: true }` or `{ supported: false, reason }`. Use `supportFor` from `src/drivers/shared.js`.
 3. `tools()` lists tool IDs understood by `ToolchainService` (add new inspect/install methods there if needed).
 4. `build(ctx)` generates a project under `config.workDir`, runs the native toolchain with a captured-output runner, writes a log via `writeBuildLog`, and publishes artifacts with `publishArtifact` so naming and `wonderwrap-dist/` handling stay consistent.
 5. Register the driver in `src/drivers/index.js`, add it to `TARGETS`/`TARGET_FORMATS`/`DEFAULT_FORMATS`/`TARGET_ALIASES` in `src/constants.js`, update `src/config.js` normalisation and `src/index.d.ts`.
@@ -75,7 +75,7 @@ node /path/to/wonderwrap/bin/wonderwrap.js init --yes --name "Smoke App" --packa
 node /path/to/wonderwrap/bin/wonderwrap.js build android --no-color
 ```
 
-Mention which target(s), OS, Node version and whether you tested a remote URL and/or a local `dist` build. If you could not test a platform (for example iOS without a Mac), say so explicitly — honest "untested on X" notes are much better than silence.
+Mention which target(s), OS, Node version and whether you tested a remote URL and/or a local `dist` build. If you could not test a platform (for example iOS without a Mac), say so explicitly. Honest "untested on X" notes are much better than silence.
 
 ## Commit and pull request guidelines
 

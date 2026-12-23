@@ -248,7 +248,7 @@ test('no-config dashboard, project wizard validation and init lifecycle', () => 
 
   const hint = press(state, 'b');
   assert.equal(hint.state.screen, 'dashboard');
-  assert.match(hint.state.flash.text, /press n/);
+  assert.match(hint.state.flash.text, /press n/i);
   assert.equal(press(state, 'n').state.screen, 'wizard');
 
   let wizard = press(state, 'n').state;

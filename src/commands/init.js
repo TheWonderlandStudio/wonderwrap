@@ -242,7 +242,7 @@ export async function init(options = {}) {
 
       if (!answers.mode) {
         const defaultMode = detected.hasDist || detected.buildCommand ? 'dist' : 'url';
-        answers.mode = await p.ask('Web source type — "url" for a hosted site, "dist" for a local production build', {
+        answers.mode = await p.ask('Web source type ("url" for a hosted site, "dist" for a local production build)', {
           defaultValue: defaultMode,
           validate: (value) => (['url', 'dist'].includes(value.toLowerCase()) ? null : 'Type "url" or "dist".'),
           transform: (value) => value.toLowerCase(),
@@ -276,11 +276,11 @@ export async function init(options = {}) {
 
       answers.icon =
         answers.icon ||
-        (await p.ask('App icon path (optional — press Enter for the WonderWrap default)', { defaultValue: '' })) ||
+        (await p.ask('App icon path (optional, press Enter for the WonderWrap default)', { defaultValue: '' })) ||
         null;
       answers.splash =
         answers.splash ||
-        (await p.ask('Splash image path (optional — press Enter for a generated splash)', {
+        (await p.ask('Splash image path (optional, press Enter for a generated splash)', {
           defaultValue: '',
         })) ||
         null;

@@ -352,7 +352,7 @@ export function normalizeConfig(rawInput, { baseDir = process.cwd() } = {}) {
   if (versionCodeFrom(version) > 2100000000) fail('version', 'is too large for Android versionCode.');
 
   const description =
-    raw.description === undefined ? `${name} — packaged with WonderWrap` : String(raw.description).trim();
+    raw.description === undefined ? `${name}, packaged with WonderWrap` : String(raw.description).trim();
   if (description.length > 400) fail('description', 'must be 400 characters or fewer.');
   const author = raw.author === undefined ? 'TheWonderlandStudio' : String(raw.author).trim();
   if (typeof author !== 'string' || author.length > 150) fail('author', 'must be a string of 150 characters or fewer.');

@@ -228,7 +228,7 @@ test('build flow streams logs and progress into the running screen', async (t) =
   await waitFrame(output, 'Compiling Android project (assembleRelease)');
   let current = frame(output);
   assert.match(current, /Building • Android/);
-  assert.match(current, /Logs • lines 1–2 of 2 • following/);
+  assert.match(current, /Logs • lines 1-2 of 2 • following/);
   assert.match(current, /[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] Android\s+apk\s+building…/);
   assert.match(current, /○ Windows\s+exe\s+waiting/);
 
@@ -316,7 +316,7 @@ test('dry run and auto-setup off are forwarded to the build', async (t) => {
 
   assert.equal(calls[0].dryRun, true);
   assert.equal(calls[0].setup, false);
-  await waitFrame(output, 'Dry run — no files were built and no tools were installed.');
+  await waitFrame(output, 'Dry run: no files were built and no tools were installed.');
   const current = frame(output);
   assert.match(current, /Previewing build plan/);
   assert.match(current, /● Android\s+apk\s+plan ready • 1\/2 tools ready • 1 would be installed • outputs: apk/);
@@ -480,7 +480,7 @@ test('wizard creates a real config file and reloads the dashboard', async (t) =>
   input.emit('data', 'My App');
   await waitFrame(output, 'My App▌');
   input.emit('data', '\r');
-  await waitFrame(output, 'Created wonderwrap.config.mjs — ready to build');
+  await waitFrame(output, 'Created wonderwrap.config.mjs. Ready to build.');
   const current = frame(output);
   assert.match(current, /My App\s+•\s+com\.example\.\w+\s+•\s+v1\.0\.0/);
   assert.match(current, /Web\s+https:\/\/example\.com\/ \(remote URL\)/);
@@ -568,7 +568,7 @@ test('help, no-project hints, Escape key timeout and resize work in a live sessi
 
   // With no project, build keys flash a hint instead of starting a run.
   input.emit('data', 'b');
-  await waitFrame(output, 'No project here yet — press n to create one.');
+  await waitFrame(output, 'No project here yet. Press n to create one.');
   assert.doesNotMatch(frame(output), /Building/);
 
   // Help opens with "?" and a lone Escape (no sequence) closes it after the short timeout.

@@ -1,4 +1,4 @@
-/* Shared page-shift transition — black curtain falls from top, lifts to top */
+/* Shared page-shift transition: black curtain falls from top, lifts to top */
 .wipe {
   position: fixed;
   inset: 0;
@@ -40,7 +40,7 @@ body.is-leaving .wipe {
 body.is-leaving .wipe span {
   opacity: 1;
 }
-/* starting animation — intro video inside wipe (home) */
+/* starting animation: intro video inside wipe (home) */
 .wipe-video {
   position: absolute;
   inset: 0;
@@ -53,7 +53,7 @@ body.is-leaving .wipe span {
 .wipe.has-intro-video .wipe-video {
   display: block;
 }
-/* intro video playing — show title over video */
+/* intro video playing: show title over video */
 .wipe.has-intro-video span {
   opacity: 1;
   transition: none;

@@ -67,9 +67,9 @@ function printSummary(summary, config, logger) {
         logger.detail(`• ${artifact.name} (${formatBytes(artifact.size)})`);
       }
     } else if (entry.status === 'skipped') {
-      logger.info(`  ${logger.paint('\x1b[33m', '▲')} ${entry.label} · skipped — ${entry.reason}`);
+      logger.info(`  ${logger.paint('\x1b[33m', '▲')} ${entry.label} · skipped: ${entry.reason}`);
     } else if (entry.status === 'failed') {
-      logger.info(`  ${logger.paint('\x1b[31m', '✖')} ${entry.label} · failed — ${entry.error.message}`);
+      logger.info(`  ${logger.paint('\x1b[31m', '✖')} ${entry.label} · failed: ${entry.error.message}`);
     }
   }
   if (summary.artifacts.length > 0) {
@@ -211,7 +211,7 @@ export async function build(options = {}) {
       if (!entry.support.supported) {
         summary.targets.push({ target: entry.target, label: entry.label, formats: entry.formats, status: 'skipped', reason: entry.support.reason });
         summary.skipped.push({ target: entry.target, reason: entry.support.reason });
-        logger.warn(`${entry.label}: skipped — ${entry.support.reason}`);
+        logger.warn(`${entry.label}: skipped: ${entry.support.reason}`);
         notify({ type: 'target-skipped', target: entry.target, label: entry.label, reason: entry.support.reason });
         continue;
       }
@@ -227,7 +227,7 @@ export async function build(options = {}) {
           toolResults.push({ id: tool.id, ok: true, version: info.version || null });
         } else {
           const action = effectiveAutoSetup ? 'would be installed automatically' : 'missing (auto-setup disabled)';
-          logger.detail(`○ ${label} — ${action}`);
+          logger.detail(`○ ${label}: ${action}`);
           toolResults.push({ id: tool.id, ok: false, version: null });
         }
       }
@@ -256,7 +256,7 @@ export async function build(options = {}) {
     summary.durationMs = Date.now() - startedAt;
     notify({ type: 'done', ok: true, dryRun: true, summary });
     logger.blank();
-    logger.info('Dry run — no files were built and no tools were installed.');
+    logger.info('Dry run: no files were built and no tools were installed.');
     logger.info(`Output directory: ${config.outputDir}`);
     logger.blank();
     return summary;
@@ -282,7 +282,7 @@ export async function build(options = {}) {
 
   for (const entry of entries) {
     if (!entry.support.supported) {
-      logger.warn(`${entry.label}: skipped — ${entry.support.reason}`);
+      logger.warn(`${entry.label}: skipped: ${entry.support.reason}`);
       summary.targets.push({ target: entry.target, label: entry.label, formats: entry.formats, status: 'skipped', reason: entry.support.reason });
       summary.skipped.push({ target: entry.target, reason: entry.support.reason });
       notify({ type: 'target-skipped', target: entry.target, label: entry.label, reason: entry.support.reason });

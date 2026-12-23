@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo — WonderWrap</title>
-  <meta name="description" content="Preview a web app in your browser: try the built-in sample, drop an HTML file or folder, unpack a ZIP, or load a public GitHub repo — then wrap it into native apps with WonderWrap." />
+  <title>Demo | WonderWrap</title>
+  <meta name="description" content="Preview a web app in your browser and build a real APK, Windows EXE or ZIP bundle on your device. Try the sample, drop an HTML file or folder, unpack a ZIP, or load a public GitHub repo." />
   <meta name="theme-color" content="#000000" />
-  <meta property="og:title" content="Demo — WonderWrap" />
-  <meta property="og:description" content="Drop an HTML file, a ZIP, or a public GitHub repo and preview it in the browser. No uploads, no install." />
+  <meta property="og:title" content="Demo | WonderWrap" />
+  <meta property="og:description" content="Preview a web app and build a real APK, EXE or ZIP in the browser. No uploads and no install." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://thewonderlandstudio.github.io/wonderwrap/demo.html" />
   <link rel="canonical" href="https://thewonderlandstudio.github.io/wonderwrap/demo.html" />
@@ -20,11 +20,12 @@
   <link rel="stylesheet" href="./page-transition.css" />
   <script src="./app.js" defer></script>
   <script src="./page-transition.js" defer></script>
+  <script src="./demo-build.js" defer></script>
   <script src="./demo.js" defer></script>
 </head>
-<body class="demo is-entering">
+<body class="demo demo-page is-entering">
   <div class="wipe" aria-hidden="true"><span>Demo</span></div>
-  <a class="skip" href="#demo-workspace">Skip to preview</a>
+  <a class="skip" href="#demo-workspace">Skip to demo</a>
 
   <div class="background" id="bg">
     <div class="bg-video-wrap" aria-hidden="true">
@@ -32,130 +33,138 @@
     </div>
     <div class="bg-shade" aria-hidden="true"></div>
 
-    <a class="card" href="./index.html">WonderWrap</a>
-
-    <nav class="nav-card" aria-label="Primary">
-      <div class="nav-links">
-        <a href="./index.html">Home</a>
-        <a href="./docs.html">Docs</a>
-        <a href="./demo.html" class="active" aria-current="page">Demo</a>
-      </div>
-      <button class="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel">
-        <span></span><span></span><span></span>
-      </button>
-    </nav>
-
-    <div class="menu-panel" id="menu-panel">
-      <a href="./index.html">Home</a>
-      <a href="./docs.html">Docs</a>
-      <a href="./demo.html">Demo</a>
-      <div class="menu-sep" aria-hidden="true"></div>
-      <a href="https://github.com/TheWonderlandStudio/wonderwrap" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.npmjs.com/package/wonderwrap" target="_blank" rel="noopener">npm</a>
-      <a href="https://thewonderlandstudio.pages.dev/" target="_blank" rel="noopener">The Wonderland Studio</a>
-    </div>
-
-    <a class="side-tab" href="./docs.html">Docs</a>
-
-    <div class="social-tabs" aria-label="Links">
-      <a class="social-tab" href="https://github.com/TheWonderlandStudio/wonderwrap" target="_blank" rel="noopener">GitHub</a>
-      <a class="social-tab" href="https://www.npmjs.com/package/wonderwrap" target="_blank" rel="noopener">npm</a>
-      <a class="social-tab" href="https://thewonderlandstudio.pages.dev/" target="_blank" rel="noopener">Studio</a>
-    </div>
-
     <main class="demo-panel-wrap">
+      <header class="demo-top">
+        <a class="demo-brand" href="./index.html">WonderWrap</a>
+        <nav class="demo-nav" aria-label="Primary">
+          <a href="./index.html">Home</a>
+          <a href="./docs.html">Docs</a>
+          <a href="./demo.html" class="active" aria-current="page">Demo</a>
+        </nav>
+        <div class="demo-top-links" aria-label="Links">
+          <a href="https://github.com/TheWonderlandStudio/wonderwrap" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.npmjs.com/package/wonderwrap" target="_blank" rel="noopener">npm</a>
+          <a href="https://thewonderlandstudio.pages.dev/" target="_blank" rel="noopener">Studio</a>
+        </div>
+      </header>
+
       <div class="demo-workspace" id="demo-workspace">
-        <aside class="demo-source" aria-label="Preview source">
-          <header class="demo-source-head">
-            <p class="hero-kicker">WonderWrap • Browser preview</p>
-            <h1 class="demo-title">Demo</h1>
-            <p class="demo-intro">Drop in an <strong>HTML file</strong>, a <strong>ZIP</strong> or a public <strong>GitHub repo</strong>. It is resolved and rendered right here in a sandboxed frame — nothing is uploaded.</p>
+
+        <!-- Section 1: Terminal -->
+        <section class="demo-terminal" aria-labelledby="terminal-heading">
+          <header class="terminal-head">
+            <div class="stage-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h1 class="terminal-heading" id="terminal-heading">Terminal</h1>
+            <span class="terminal-badge">WASM packer</span>
           </header>
 
-          <div class="demo-tabs" role="tablist" aria-label="Preview source">
-            <button class="demo-tab active" id="tab-sample" type="button" role="tab" aria-selected="true" aria-controls="pane-sample" data-tab="sample">Sample</button>
-            <button class="demo-tab" id="tab-html" type="button" role="tab" aria-selected="false" aria-controls="pane-html" data-tab="html" tabindex="-1">HTML</button>
-            <button class="demo-tab" id="tab-zip" type="button" role="tab" aria-selected="false" aria-controls="pane-zip" data-tab="zip" tabindex="-1">ZIP</button>
-            <button class="demo-tab" id="tab-repo" type="button" role="tab" aria-selected="false" aria-controls="pane-repo" data-tab="repo" tabindex="-1">Repo</button>
-          </div>
+          <div class="terminal-out" id="terminal-out" role="log" aria-live="polite" aria-label="Terminal output" tabindex="0"></div>
 
-          <div class="demo-panes">
-            <div class="tab-pane active" id="pane-sample" role="tabpanel" aria-labelledby="tab-sample" data-pane="sample">
-              <h2>Built-in sample app</h2>
-              <p>A tiny interactive app rendered inside the preview frame. Tick the checklist or hit build to see it respond.</p>
-              <button class="btn-primary demo-load" id="load-sample" type="button">Load sample app</button>
-              <p class="drop-note">No files needed. Flip between Phone, Tablet and Desktop to test the layout.</p>
-            </div>
-
-            <div class="tab-pane" id="pane-html" role="tabpanel" aria-labelledby="tab-html" data-pane="html" hidden>
-              <h2>HTML file or folder</h2>
-              <p>Pick an .html file with inline CSS and JS, or bring a whole folder so relative styles, scripts and images resolve.</p>
-              <label class="dropzone" id="html-drop" tabindex="0">
-                <input type="file" id="html-input" multiple hidden accept=".html,.htm,.css,.js,.mjs,.json,.svg,.png,.jpg,.jpeg,.gif,.webp,.ico,.avif,.woff,.woff2,.ttf,.otf,.mp4,.webm" />
-                <strong>Drop HTML files here</strong>
-                <span>or click to choose a file</span>
-              </label>
-              <div class="drop-actions">
-                <button class="mini-btn" id="html-folder-btn" type="button">Choose folder</button>
-                <input type="file" id="folder-input" webkitdirectory multiple hidden />
-                <span class="drop-note">index.html is preferred as the entry</span>
-              </div>
-            </div>
-
-            <div class="tab-pane" id="pane-zip" role="tabpanel" aria-labelledby="tab-zip" data-pane="zip" hidden>
-              <h2>ZIP archive</h2>
-              <p>Drop a zipped static site. It is unpacked locally in your browser — the shallowest index.html becomes the entry.</p>
-              <label class="dropzone" id="zip-drop" tabindex="0">
-                <input type="file" id="zip-input" hidden accept=".zip,application/zip,application/x-zip-compressed" />
-                <strong>Drop a .zip here</strong>
-                <span>or click to choose an archive</span>
-              </label>
-              <p class="drop-note">Stored and deflated ZIPs work. Limit: 40 MB unpacked, 500 files.</p>
-            </div>
-
-            <div class="tab-pane" id="pane-repo" role="tabpanel" aria-labelledby="tab-repo" data-pane="repo" hidden>
-              <h2>GitHub repository</h2>
-              <p>Paste a public repo link. Files are fetched from the jsDelivr CDN and rendered in the same sandboxed preview.</p>
-              <form class="repo-form" id="repo-form">
-                <label for="repo-url">Repository URL</label>
-                <input id="repo-url" name="repo" type="text" inputmode="url" placeholder="https://github.com/user/repo" autocomplete="off" spellcheck="false" />
-                <button class="btn-primary demo-load" id="repo-submit" type="submit">Load repo</button>
-              </form>
-              <button class="mini-btn" id="repo-example" type="button">Try: mdn/beginner-html-site-styled</button>
-              <p class="drop-note">Public repos only. Add /tree/branch/folder to preview a subfolder.</p>
+          <div class="terminal-drafts">
+            <p class="drafts-label">Build commands <span>Click a button to add it to the input, then press Enter</span></p>
+            <div class="draft-row" id="draft-row">
+              <button class="draft-btn" type="button" data-cmd="wonderwrap build apk">build apk</button>
+              <button class="draft-btn" type="button" data-cmd="wonderwrap build exe">build exe</button>
+              <button class="draft-btn" type="button" data-cmd="wonderwrap build zip">build zip</button>
+              <button class="draft-btn" type="button" data-cmd="wonderwrap build all">build all</button>
+              <button class="draft-btn" type="button" data-cmd="wonderwrap init">init</button>
+              <button class="draft-btn" type="button" data-cmd="wonderwrap build android -f apk,aab">build android</button>
+              <button class="draft-btn" type="button" data-cmd="wonderwrap build windows -f exe,msi">build windows</button>
+              <button class="draft-btn" type="button" data-cmd="wonderwrap doctor">doctor</button>
+              <button class="draft-btn" type="button" data-cmd="wonderwrap tui">tui</button>
+              <button class="draft-btn" type="button" data-cmd="help">help</button>
             </div>
           </div>
 
-          <div class="demo-error" id="demo-error" role="alert" hidden></div>
+          <form class="terminal-input-row" id="terminal-form" autocomplete="off">
+            <span class="term-prompt" aria-hidden="true">$</span>
+            <input class="term-input" id="terminal-input" name="command" type="text" spellcheck="false" autocapitalize="off" placeholder="Type a command, for example: wonderwrap build apk" aria-label="Command input" />
+            <button class="term-run" id="terminal-run" type="submit">Run</button>
+          </form>
+        </section>
 
-          <p class="demo-source-foot">Wrap it for real: <code>npx wonderwrap init --url …</code></p>
-        </aside>
-
-        <section class="demo-stage" aria-label="Live preview">
-          <div class="stage-bar">
+        <!-- Section 2: Preview browser -->
+        <section class="demo-browser" aria-labelledby="browser-heading">
+          <div class="browser-bar">
             <div class="stage-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h2 class="visually-hidden" id="browser-heading">Preview browser</h2>
             <div class="stage-url" id="stage-url">wonderwrap://preview/sample</div>
             <div class="stage-actions">
               <button class="stage-btn" id="reload-btn" type="button">Reload</button>
-              <button class="stage-btn" id="open-btn" type="button">Open ↗</button>
+              <button class="stage-btn" id="open-btn" type="button">Open</button>
             </div>
           </div>
-          <div class="stage-subbar">
+
+          <div class="browser-tools">
+            <div class="demo-tabs" role="tablist" aria-label="Website source">
+              <button class="demo-tab active" id="tab-sample" type="button" role="tab" aria-selected="true" aria-controls="pane-sample" data-tab="sample">Sample</button>
+              <button class="demo-tab" id="tab-html" type="button" role="tab" aria-selected="false" aria-controls="pane-html" data-tab="html" tabindex="-1">HTML</button>
+              <button class="demo-tab" id="tab-zip" type="button" role="tab" aria-selected="false" aria-controls="pane-zip" data-tab="zip" tabindex="-1">ZIP</button>
+              <button class="demo-tab" id="tab-repo" type="button" role="tab" aria-selected="false" aria-controls="pane-repo" data-tab="repo" tabindex="-1">Repo</button>
+            </div>
             <div class="device-switch" role="group" aria-label="Preview width">
               <button type="button" data-width="390" aria-pressed="false">Phone</button>
               <button type="button" data-width="768" aria-pressed="false">Tablet</button>
               <button type="button" data-width="full" class="active" aria-pressed="true">Desktop</button>
             </div>
-            <div class="stage-meta" id="stage-meta">Built-in sample</div>
           </div>
-          <div class="stage-viewport" id="stage-viewport">
-            <div class="stage-frame" id="stage-frame">
-              <iframe id="preview" title="Web app preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads" referrerpolicy="no-referrer"></iframe>
+
+          <div class="demo-panes">
+            <div class="tab-pane active" id="pane-sample" role="tabpanel" aria-labelledby="tab-sample" data-pane="sample">
+              <span class="pane-note">Built-in sample app. Pick HTML, ZIP or Repo to load your own website.</span>
+              <button class="mini-btn" id="load-sample" type="button">Load sample app</button>
             </div>
-            <div class="stage-loading" id="stage-loading" hidden><span id="stage-loading-text">Loading preview…</span></div>
+
+            <div class="tab-pane" id="pane-html" role="tabpanel" aria-labelledby="tab-html" data-pane="html" hidden>
+              <label class="dropzone" id="html-drop" tabindex="0">
+                <input type="file" id="html-input" multiple hidden accept=".html,.htm,.css,.js,.mjs,.json,.svg,.png,.jpg,.jpeg,.gif,.webp,.ico,.avif,.woff,.woff2,.ttf,.otf,.mp4,.webm" />
+                <strong>Drop HTML files here</strong>
+                <span>or click to choose files</span>
+              </label>
+              <div class="pane-side">
+                <button class="mini-btn" id="html-folder-btn" type="button">Choose folder</button>
+                <input type="file" id="folder-input" webkitdirectory multiple hidden />
+                <span class="pane-note">index.html is used as the entry when it exists.</span>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="pane-zip" role="tabpanel" aria-labelledby="tab-zip" data-pane="zip" hidden>
+              <label class="dropzone" id="zip-drop" tabindex="0">
+                <input type="file" id="zip-input" hidden accept=".zip,application/zip,application/x-zip-compressed" />
+                <strong>Drop a .zip here</strong>
+                <span>or click to choose an archive</span>
+              </label>
+              <span class="pane-note">Stored and deflated ZIP files work. Limits: 40 MB unpacked and 500 files.</span>
+            </div>
+
+            <div class="tab-pane" id="pane-repo" role="tabpanel" aria-labelledby="tab-repo" data-pane="repo" hidden>
+              <form class="repo-form" id="repo-form">
+                <label class="visually-hidden" for="repo-url">Repository URL</label>
+                <input id="repo-url" name="repo" type="text" inputmode="url" placeholder="https://github.com/user/repo" autocomplete="off" spellcheck="false" />
+                <button class="mini-btn" id="repo-submit" type="submit">Load repo</button>
+              </form>
+              <button class="mini-btn" id="repo-example" type="button">Try mdn/beginner-html-site-styled</button>
+              <span class="pane-note">Public repos only. Add /tree/branch/folder to preview a subfolder.</span>
+            </div>
           </div>
-          <p class="stage-foot">Sandboxed preview. Uploaded files stay in your browser — nothing is sent to a server.</p>
+
+          <div class="demo-error" id="demo-error" role="alert" hidden></div>
+
+          <div class="browser-view">
+            <div class="stage-viewport" id="stage-viewport">
+              <div class="stage-frame" id="stage-frame">
+                <iframe id="preview" title="Web app preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads" referrerpolicy="no-referrer"></iframe>
+              </div>
+              <div class="stage-loading" id="stage-loading" hidden><span id="stage-loading-text">Loading preview...</span></div>
+            </div>
+          </div>
+
+          <p class="browser-foot">
+            <span class="stage-meta" id="stage-meta">Built-in sample, interactive</span>
+            <span class="browser-note">Sandboxed preview. Your files stay in this browser and are never uploaded.</span>
+          </p>
         </section>
+
       </div>
     </main>
   </div>

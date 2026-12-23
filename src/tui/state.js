@@ -308,7 +308,7 @@ function handleDashboardKey(state, key, now) {
   if (!state.project) {
     if (key === 'n') return { state: openWizard(state) };
     if (['b', 'd', 's', 'x', 't', 'u'].includes(key)) {
-      return withFlash('No project here yet — press n to create one.', 'info');
+      return withFlash('No project here yet. Press n to create one.', 'info');
     }
     return { state };
   }
@@ -335,7 +335,7 @@ function handleDashboardKey(state, key, now) {
     case 'enter': {
       if (!current) return { state: base };
       if (!current.supported) {
-        return withFlash(`${current.label} can't be built on this host — ${current.reason || 'unsupported platform'}`, 'warn');
+        return withFlash(`${current.label} can't be built on this host: ${current.reason || 'unsupported platform'}`, 'warn');
       }
       const next = targets.map((target, index) => (index === state.cursor ? { ...target, selected: !target.selected } : target));
       return { state: { ...base, targets: next } };
@@ -379,7 +379,7 @@ function handleDashboardKey(state, key, now) {
       };
     case 'b': {
       const chosen = selected();
-      if (chosen.length === 0) return withFlash('No targets selected — highlight a target and press space.', 'warn');
+      if (chosen.length === 0) return withFlash('No targets selected. Highlight a target and press space.', 'warn');
       const runTargets = chosen.map((target) => ({
         id: target.id,
         label: target.label,

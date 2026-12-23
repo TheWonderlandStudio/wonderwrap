@@ -1,7 +1,7 @@
 import { VERSION } from './constants.js';
 
 export function generalHelp() {
-  return `WonderWrap v${VERSION} — turn any web app into native installers
+  return `WonderWrap v${VERSION}: turn any web app into native installers
 
 Usage
   wonderwrap init [directory] [options]

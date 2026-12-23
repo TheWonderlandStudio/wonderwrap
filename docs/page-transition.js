@@ -1,7 +1,7 @@
 /* Shared page-shift: same-origin .html links go through the wipe curtain */
 (function () {
-  // Entering page: the curtain starts covered. Lift it on the next frames —
-  // never wait for window.load, because a slow video or font would leave the
+  // Entering page: the curtain starts covered. Lift it on the next frames.
+  // Never wait for window.load, because a slow video or font would leave the
   // whole page black until it finishes downloading.
   // If the wipe carries the intro video (home), hold the curtain for ~2.8s so
   // the clip plays as the opening animation, like the studio landing page.
@@ -19,7 +19,7 @@
       try {
         var played = introVideo.play();
         if (played && played.catch) played.catch(function () {});
-      } catch (error) { /* autoplay blocked — the timer still lifts the curtain */ }
+      } catch (error) { /* autoplay blocked: the timer still lifts the curtain */ }
     }
     window.setTimeout(lift, 2800);
     window.setTimeout(function () {

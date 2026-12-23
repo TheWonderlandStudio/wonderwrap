@@ -6,7 +6,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Pocket Board — sample app</title>
+<title>Pocket Board sample app</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,7 +47,7 @@
       <span class="badge">Sample web app</span>
     </div>
     <h1>Ship it everywhere.</h1>
-    <p class="sub">This little app is running inside a sandboxed preview — the same web build WonderWrap wraps for Android, iOS, Windows, macOS and Linux.</p>
+    <p class="sub">This little app is running inside a sandboxed preview. It is the same kind of web build that WonderWrap wraps for Android, iOS, Windows, macOS and Linux.</p>
     <div class="grid">
       <section class="card">
         <p class="label">Build checklist</p>
@@ -67,7 +67,7 @@
         <button class="run" id="run" type="button">Run build</button>
       </section>
     </div>
-    <p class="foot">No network calls, no uploads — this demo app is a single HTML document.</p>
+    <p class="foot">No network calls and no uploads. This demo app is a single HTML document.</p>
   </main>
   <script>
     (function () {
@@ -128,7 +128,7 @@
 
   if (!preview || !frameWrap) return;
 
-  var state = { html: '' };
+  var state = { html: '', files: null, slug: 'sample' };
 
   /* ---------- small UI helpers ---------- */
 
@@ -169,6 +169,8 @@
 
   function commitPreview(html, info) {
     state.html = html;
+    if (info.files) state.files = info.files;
+    state.slug = info.slug || 'app';
     preview.srcdoc = html;
     if (urlEl) urlEl.textContent = 'wonderwrap://preview/' + (info.slug || 'app');
     if (metaEl) metaEl.textContent = info.meta || '';
@@ -177,8 +179,10 @@
   }
 
   function loadSample(showLoading) {
-    if (showLoading) setLoading(true, 'Loading sample app…');
-    commitPreview(SAMPLE_APP, { slug: 'sample', meta: 'Built-in sample • interactive' });
+    if (showLoading) setLoading(true, 'Loading sample app...');
+    var sampleFiles = new Map();
+    sampleFiles.set('index.html', { bytes: encodeText(SAMPLE_APP), size: 0 });
+    commitPreview(SAMPLE_APP, { slug: 'sample', meta: 'Built-in sample, interactive', files: sampleFiles });
   }
 
   /* ---------- tabs ---------- */
@@ -549,8 +553,8 @@
     var html = buildPreview(files, entry);
     var size = 0;
     files.forEach(function (file) { size += file.bytes ? file.bytes.byteLength : 0; });
-    var meta = (info.meta ? info.meta + ' • ' : '') + files.size + (files.size === 1 ? ' file' : ' files') + ' • ' + formatBytes(size) + ' • ' + entry;
-    commitPreview(html, { slug: info.slug, meta: meta });
+    var meta = (info.meta ? info.meta + ' · ' : '') + files.size + (files.size === 1 ? ' file' : ' files') + ' · ' + formatBytes(size) + ' · ' + entry;
+    commitPreview(html, { slug: info.slug, meta: meta, files: files });
   }
 
   /* ---------- uploaded files ---------- */
@@ -942,7 +946,8 @@
       var html = buildPreview(files, entryRel);
       commitPreview(html, {
         slug: 'github/' + parsed.owner + '/' + parsed.repo,
-        meta: parsed.owner + '/' + parsed.repo + ' • ' + branchUsed + ' • ' + files.size + ' files'
+        meta: parsed.owner + '/' + parsed.repo + ' · ' + branchUsed + ' · ' + files.size + ' files',
+        files: files
       });
     } catch (error) {
       setLoading(false);
@@ -966,7 +971,355 @@
     });
   }
 
+  /* ---------- terminal ---------- */
+
+  var termOut = $('#terminal-out');
+  var termForm = $('#terminal-form');
+  var termInput = $('#terminal-input');
+  var termRun = $('#terminal-run');
+  var buildApi = window.WonderWrapBuild || null;
+  var wasmReady = false;
+  var building = false;
+  var history = [];
+  var historyIndex = 0;
+  var templates = {};
+
+  function wait(ms) {
+    return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
+  }
+
+  function scrollTerminal() {
+    if (termOut) termOut.scrollTop = termOut.scrollHeight;
+  }
+
+  function termLine(kind, text) {
+    if (!termOut) return null;
+    var line = document.createElement('div');
+    line.className = 'term-line' + (kind ? ' term-' + kind : '');
+    line.textContent = text;
+    termOut.appendChild(line);
+    scrollTerminal();
+    return line;
+  }
+
+  function termGap() {
+    if (!termOut) return;
+    var gap = document.createElement('div');
+    gap.className = 'term-line term-gap';
+    termOut.appendChild(gap);
+    scrollTerminal();
+  }
+
+  function termCommandLine(text) {
+    var line = termLine('cmd', '');
+    if (!line) return;
+    var prompt = document.createElement('span');
+    prompt.className = 'term-prompt';
+    prompt.textContent = '$ ';
+    line.textContent = '';
+    line.appendChild(prompt);
+    line.appendChild(document.createTextNode(text));
+  }
+
+  function termDownload(bytes, filename, mime) {
+    if (!termOut) return;
+    var blob = new Blob([bytes], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var row = document.createElement('div');
+    row.className = 'term-line';
+    var link = document.createElement('a');
+    link.className = 'term-download';
+    link.href = url;
+    link.download = filename;
+    link.textContent = 'Download ' + filename + ' (' + formatBytes(bytes.length) + ')';
+    row.appendChild(link);
+    termOut.appendChild(row);
+    scrollTerminal();
+  }
+
+  function appBaseName() {
+    var slug = String(state.slug || 'app').split('/').pop() || 'app';
+    slug = slug.replace(/\.[a-z0-9]+$/i, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
+    return slug || 'app';
+  }
+
+  // Package the real site files when index.html sits at the root.
+  // Otherwise package the rewritten preview page, which already inlines its assets.
+  function packageFiles() {
+    var files = state.files;
+    if (files && files.has('index.html')) {
+      var out = [];
+      files.forEach(function (entry, name) {
+        if (!entry || !entry.bytes) return;
+        var bytes = entry.bytes instanceof Uint8Array ? entry.bytes : new Uint8Array(entry.bytes);
+        out.push({ name: name, bytes: bytes });
+      });
+      if (out.length) return out;
+    }
+    return [{ name: 'index.html', bytes: encodeText(state.html || SAMPLE_APP) }];
+  }
+
+  async function loadTemplate(url) {
+    if (templates[url]) return templates[url];
+    var res = await fetch(url);
+    if (!res.ok) throw new Error('Could not load ' + url + ' (' + res.status + ').');
+    templates[url] = new Uint8Array(await res.arrayBuffer());
+    return templates[url];
+  }
+
+  async function runBuild(kind) {
+    if (!buildApi) {
+      termLine('err', 'The demo builder did not load. Reload the page and try again.');
+      return;
+    }
+    if (building) {
+      termLine('dim', 'A build is already running. Wait for it to finish.');
+      return;
+    }
+    building = true;
+    if (termRun) termRun.disabled = true;
+    var files = packageFiles();
+    var base = appBaseName();
+    var fileWord = files.length === 1 ? 'file' : 'files';
+    try {
+      if (kind === 'apk') {
+        termLine('dim', '> Adding ' + files.length + ' web ' + fileWord + ' to the Android template...');
+        await wait(160);
+        var apkTemplate = await loadTemplate('./wonderwrap-apk-template.bin');
+        termLine('dim', '> Compressing entries and signing with APK Signature Scheme v2...');
+        await wait(160);
+        var apk = await buildApi.buildApk(apkTemplate, files);
+        var apkName = base + '-1.0.0.apk';
+        termLine('ok', 'Built ' + apkName + ' (' + formatBytes(apk.length) + ')');
+        termLine('dim', '  Install it on Android 7.0 or newer. It is signed with the WonderWrap demo key.');
+        termDownload(apk, apkName, 'application/vnd.android.package-archive');
+      } else if (kind === 'exe') {
+        termLine('dim', '> Packing the Windows launcher with ' + files.length + ' web ' + fileWord + '...');
+        await wait(160);
+        var exeTemplate = await loadTemplate('./wonderwrap-exe-launcher.bin');
+        var exe = await buildApi.buildExe(exeTemplate, files);
+        var exeName = base + '-1.0.0-portable.exe';
+        termLine('ok', 'Built ' + exeName + ' (' + formatBytes(exe.length) + ')');
+        termLine('dim', '  Run it on Windows 10 or 11. It opens the site in an Edge app window.');
+        termDownload(exe, exeName, 'application/vnd.microsoft.portable-executable');
+      } else {
+        termLine('dim', '> Zipping ' + files.length + ' web ' + fileWord + '...');
+        await wait(120);
+        var zip = await buildApi.buildZip(files);
+        var zipName = base + '-1.0.0-site.zip';
+        termLine('ok', 'Built ' + zipName + ' (' + formatBytes(zip.length) + ')');
+        termDownload(zip, zipName, 'application/zip');
+      }
+    } catch (error) {
+      termLine('err', friendlyError(error));
+    } finally {
+      building = false;
+      if (termRun) termRun.disabled = false;
+      termGap();
+    }
+  }
+
+  function printHelp() {
+    termLine('', 'WonderWrap demo terminal');
+    termLine('dim', 'Builds run on your device only. Nothing is uploaded.');
+    termGap();
+    termLine('', '  wonderwrap build apk      Build an installable Android APK');
+    termLine('', '  wonderwrap build exe      Build a portable Windows EXE');
+    termLine('', '  wonderwrap build zip      Download the website as a ZIP');
+    termLine('', '  wonderwrap build all      Build APK, EXE and ZIP');
+    termLine('', '  help                      Show this list');
+    termLine('', '  clear                     Clear the terminal');
+    termGap();
+    termLine('dim', 'The browser demo builds APK, EXE and ZIP. For AAB, MSI, IPA, DMG, AppImage, DEB and RPM, run the WonderWrap CLI in your project.');
+  }
+
+  function parseCommand(raw) {
+    var tokens = String(raw || '').trim().split(/\s+/);
+    if (tokens[0] === '$') tokens.shift();
+    if (tokens[0] === 'npx') tokens.shift();
+    if (tokens[0] === 'wonderwrap') tokens.shift();
+    if (tokens[0] === 'build' || tokens[0] === 'init' || tokens[0] === 'doctor' || tokens[0] === 'setup' || tokens[0] === 'clean' || tokens[0] === 'tui' || tokens[0] === 'ui' || tokens[0] === 'help' || tokens[0] === 'clear') {
+      return { verb: tokens[0], rest: tokens.slice(1) };
+    }
+    if (tokens.length === 0 || tokens[0] === '') return { verb: '', rest: [] };
+    return { unknown: tokens[0] };
+  }
+
+  function parseBuildOptions(rest) {
+    var targets = [];
+    var formats = [];
+    for (var i = 0; i < rest.length; i++) {
+      var token = rest[i];
+      if (token === '-f' || token === '--format') {
+        if (rest[i + 1]) formats = formats.concat(rest[++i].split(','));
+      } else if (token.indexOf('--format=') === 0) {
+        formats = formats.concat(token.slice(9).split(','));
+      } else if (token.charAt(0) === '-') {
+        continue;
+      } else {
+        targets.push(token);
+      }
+    }
+    return { targets: targets, formats: formats };
+  }
+
+  var CLI_ONLY = {
+    doctor: 'check every required tool for a target',
+    setup: 'install missing build tools',
+    clean: 'remove generated projects, assets and logs',
+    tui: 'open the full-screen terminal dashboard',
+    ui: 'open the full-screen terminal dashboard'
+  };
+
+  async function runCommand(raw) {
+    var text = String(raw || '').trim();
+    if (!text) return;
+    termCommandLine(text);
+    history.push(text);
+    historyIndex = history.length;
+    var parsed = parseCommand(text);
+    if (parsed.unknown) {
+      termLine('err', 'Unknown command: ' + parsed.unknown + '. Type "help" to see the demo commands.');
+      termGap();
+      return;
+    }
+    var verb = parsed.verb;
+    if (!verb || verb === 'help') {
+      printHelp();
+      termGap();
+      return;
+    }
+    if (verb === 'clear') {
+      if (termOut) termOut.textContent = '';
+      return;
+    }
+    if (verb === 'init') {
+      termLine('dim', 'This browser demo does not write files on your computer.');
+      termLine('', 'To create a real config, run this in your project folder:');
+      termLine('ok', '  npx wonderwrap init');
+      termLine('dim', 'It asks for the app name, package ID, version and web source.');
+      termGap();
+      return;
+    }
+    if (CLI_ONLY[verb]) {
+      termLine('dim', 'This command needs the full CLI. In this browser demo only the build commands run.');
+      termLine('', 'Run "npx wonderwrap ' + verb + '" in your project to ' + CLI_ONLY[verb] + '.');
+      termGap();
+      return;
+    }
+    if (verb === 'build') {
+      var spec = parseBuildOptions(parsed.rest);
+      var pool = spec.targets.concat(spec.formats).map(function (item) { return item.toLowerCase(); });
+      var kinds = [];
+      var notes = [];
+      if (pool.length === 0) {
+        termLine('dim', 'Choose a format to build: apk, exe, zip or all.');
+        termLine('', 'Example: wonderwrap build apk');
+        termGap();
+        return;
+      }
+      pool.forEach(function (token) {
+        if (token === 'all') {
+          kinds.push('apk', 'exe', 'zip');
+        } else if (token === 'apk' || token === 'android') {
+          kinds.push('apk');
+        } else if (token === 'exe' || token === 'windows' || token === 'win' || token === 'desktop') {
+          kinds.push('exe');
+        } else if (token === 'zip' || token === 'site') {
+          kinds.push('zip');
+        } else if (token === 'aab') {
+          kinds.push('apk');
+          notes.push('An AAB needs the full CLI and the Android SDK, so this demo built an APK instead.');
+        } else if (token === 'msi') {
+          kinds.push('exe');
+          notes.push('An MSI needs the full CLI and Rust, so this demo built a portable EXE instead.');
+        } else if (token === 'ipa' || token === 'ios') {
+          notes.push('iOS apps build only on macOS with Xcode. Skipped in this demo.');
+        } else if (token === 'macos' || token === 'mac' || token === 'dmg') {
+          notes.push('macOS apps build only on macOS. Skipped in this demo.');
+        } else if (token === 'linux' || token === 'appimage' || token === 'deb' || token === 'rpm') {
+          notes.push('Linux apps need the CLI on Linux. Skipped in this demo.');
+        } else {
+          notes.push('Unknown target or format: ' + token + '.');
+        }
+      });
+      notes.forEach(function (note) { termLine('dim', '  ' + note); });
+      kinds = kinds.filter(function (kind, index) { return kinds.indexOf(kind) === index; });
+      if (kinds.length === 0) {
+        termLine('dim', 'Nothing to build in this demo.');
+        termGap();
+        return;
+      }
+      for (var k = 0; k < kinds.length; k++) {
+        await runBuild(kinds[k]);
+      }
+      termLine('dim', 'Done.');
+      termGap();
+      return;
+    }
+    termLine('dim', 'Unknown command "' + verb + '". Type "help" to see the demo commands.');
+    termGap();
+  }
+
+  async function bootTerminal() {
+    if (!termOut) return;
+    termLine('dim', 'WonderWrap demo terminal · v0.1.0');
+    termLine('dim', 'Build a real APK, EXE or ZIP from the preview on the right.');
+    termLine('');
+    if (buildApi && typeof buildApi.initWasm === 'function') {
+      try {
+        await buildApi.initWasm('./wonderwrap-pack.wasm');
+        wasmReady = true;
+        termLine('ok', 'WASM packer ready (CRC32 checksums)');
+      } catch (error) {
+        termLine('dim', 'The WASM packer did not load. The demo will use the JavaScript fallback.');
+      }
+    } else {
+      termLine('dim', 'The demo builder did not load.');
+    }
+    termLine('dim', 'Type "help" or click a draft command below, then press Enter.');
+    termGap();
+  }
+
+  $$('.draft-btn').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (!termInput) return;
+      termInput.value = button.getAttribute('data-cmd') || '';
+      termInput.focus();
+    });
+  });
+
+  if (termForm) {
+    termForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var value = termInput ? termInput.value : '';
+      if (termInput) termInput.value = '';
+      runCommand(value);
+    });
+  }
+
+  if (termInput) {
+    termInput.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowUp') {
+        if (history.length === 0) return;
+        event.preventDefault();
+        historyIndex = Math.max(0, historyIndex - 1);
+        termInput.value = history[historyIndex] || '';
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (historyIndex >= history.length - 1) {
+          historyIndex = history.length;
+          termInput.value = '';
+          return;
+        }
+        historyIndex++;
+        termInput.value = history[historyIndex] || '';
+      }
+    });
+  }
+
   /* ---------- boot ---------- */
 
   loadSample(false);
+  bootTerminal();
 })();

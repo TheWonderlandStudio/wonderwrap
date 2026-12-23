@@ -28,8 +28,7 @@ const GLYPHS = {
     hline: '─',
     inputCursor: '▌',
     ellipsis: '…',
-    range: '–',
-    dash: '—',
+    range: '-',
   },
   ascii: {
     ok: '+',
@@ -46,8 +45,7 @@ const GLYPHS = {
     hline: '-',
     inputCursor: '_',
     ellipsis: '...',
-    range: '-',
-    dash: '--',
+    range: '-'
   },
 };
 
@@ -286,7 +284,7 @@ function renderDashboard(state, st, g) {
     `  ${st.dim('Selected')} ${selectedText} ${st.dim('buildable')}  ${st.dim(g.bullet)}  ${st.dim('Dry run')} ${state.dryRun ? st.brand('on') : 'off'}  ${st.dim(g.bullet)}  ${st.dim('Auto-setup')} ${state.autoSetup ? st.brand('on') : st.underline('off')}`,
   );
   if (state.dryRun) {
-    lines.push(`  ${st.bold('Dry run is on')} ${st.dim('— builds only show the plan and tool status; nothing is built or installed.')}`);
+    lines.push(`  ${st.bold('Dry run is on:')} ${st.dim('builds only show the plan and tool status; nothing is built or installed.')}`);
   }
 
   const footer = footerBar(state, st, g, [
@@ -390,7 +388,7 @@ function renderRunning(state, st, g) {
     } else if (run.status === 'done' && run.summary) {
       lines.push('');
       if (run.summary.dryRun) {
-        lines.push(`  ${st.brand('Dry run')} ${st.dim('— no files were built and no tools were installed.')}`);
+        lines.push(`  ${st.brand('Dry run:')} ${st.dim('no files were built and no tools were installed.')}`);
       } else {
         const built = run.summary.targets.filter((entry) => entry.status === 'built').length;
         const failed = run.summary.targets.filter((entry) => entry.status === 'failed').length;

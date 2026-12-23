@@ -125,7 +125,7 @@ test('dashboard shows project details, host-aware targets and key hints', () => 
   // Toggling dry run updates the options line and adds an explanation.
   const dry = press(state, 't');
   assert.match(renderText(dry), /Dry run on/);
-  assert.match(renderText(dry), /Dry run is on — builds only show the plan and tool status/);
+  assert.match(renderText(dry), /Dry run is on: builds only show the plan and tool status/);
   const dryRows = lines(dry).filter((line) => /^\s+[❯ ] \[[x\- ]\] /.test(line));
   assert.match(dryRows[0], /selected \(dry run\)/);
 
@@ -213,7 +213,7 @@ test('build run screen shows live targets, logs and progress footer', () => {
   assert.match(text, /1\.5s\s+•\s+⠙ running/);
   assert.match(targetRow(state, 'Android'), /⠙ Android\s+apk\s+building…/);
   assert.match(targetRow(state, 'Windows'), /○ Windows\s+exe\s+waiting/);
-  assert.match(text, /Logs • lines 1–3 of 3 • following/);
+  assert.match(text, /Logs • lines 1-3 of 3 • following/);
   assert.match(text, /› Preparing local web build/);
   assert.match(text, /› Building Android \(apk\)/);
   assert.match(text, /Compiling Android project/);
@@ -334,7 +334,7 @@ test('run screen shows artifacts, failures, dry-run plans and scrolling logs', (
   assert.match(text, /WONDERWRAP  v0\.1\.0\s+•\s+Previewing build plan/);
   assert.match(targetRow(dry, 'Android'), /● Android\s+apk\s+plan ready • 1\/2 tools ready • 1 would be installed • outputs: apk/);
   assert.match(targetRow(dry, 'Windows'), /● Windows\s+exe, msi\s+plan ready • no tools required • outputs: exe, msi/);
-  assert.match(text, /Dry run — no files were built and no tools were installed\./);
+  assert.match(text, /Dry run: no files were built and no tools were installed\./);
 });
 
 function improveFailure(state) {

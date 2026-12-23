@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Docs — WonderWrap</title>
+  <title>Docs | WonderWrap</title>
   <meta name="description" content="WonderWrap documentation: quick start, Android, iOS, Windows, macOS and Linux targets, terminal dashboard, CLI reference, configuration and programmatic API." />
   <meta name="theme-color" content="#000000" />
-  <meta property="og:title" content="Docs — WonderWrap" />
+  <meta property="og:title" content="Docs | WonderWrap" />
   <meta property="og:description" content="Quick start, targets, terminal dashboard, CLI reference, configuration and programmatic API for WonderWrap." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://thewonderlandstudio.github.io/wonderwrap/docs.html" />
@@ -65,22 +65,25 @@
       <aside class="docs-side" aria-label="Documentation navigation">
         <p class="hero-kicker">WonderWrap • Docs • v0.1.0</p>
         <h1 class="docs-title">Docs</h1>
-        <p class="docs-lead">Quick start, five targets, the terminal dashboard, CLI flags, config and the programmatic API — all in one place.</p>
+        <p class="docs-lead">Quick start, five targets, the terminal dashboard, CLI flags, config and the programmatic API, all in one place.</p>
         <div class="hero-cmd">
           <code><span class="prompt">$</span> npx wonderwrap init</code>
           <button class="copy-btn" type="button" data-copy="npx wonderwrap init">Copy</button>
         </div>
         <nav class="docs-nav" aria-label="On this page">
-          <a href="#start" class="active" aria-current="location">01 — Quick start</a>
-          <a href="#targets">02 — Targets</a>
-          <a href="#tui">03 — Terminal UI</a>
-          <a href="#cli">04 — CLI reference</a>
-          <a href="#config">05 — Configuration</a>
-          <a href="#api">06 — API</a>
+          <a href="#start" class="active" aria-current="location">01 / Quick start</a>
+          <a href="#targets">02 / Targets</a>
+          <a href="#tui">03 / Terminal UI</a>
+          <a href="#cli">04 / CLI reference</a>
+          <a href="#config">05 / Configuration</a>
+          <a href="#api">06 / API</a>
           <a href="#license">License</a>
         </nav>
         <div class="docs-side-foot">
-          <a class="btn-primary" href="./demo.html">Try the demo</a>
+          <div class="docs-side-actions">
+            <a class="btn-primary" href="./demo.html">Try the demo</a>
+            <a class="btn-ghost" href="./index.html">Home</a>
+          </div>
           <p>Proprietary software. © 2026 TheWonderlandStudio. All rights reserved.</p>
         </div>
       </aside>
@@ -89,7 +92,7 @@
         <section class="section" id="start">
                 <div class="start-layout">
                   <div class="start-copy" data-reveal>
-                    <span class="kicker">01 — Quick start</span>
+                    <span class="kicker">01 / Quick start</span>
                     <h2>From web app to installer in three commands.</h2>
                     <p class="lede">Run <code>init</code> once, preview the plan, then build. WonderWrap inspects your project, proposes sensible defaults and only downloads the toolchains your chosen targets actually need.</p>
                     <p class="start-req">Requires Node.js 20.11 or newer. Use it through <code>npx wonderwrap</code>, or add it to a project with <code>npm install --save-dev wonderwrap</code>.</p>
@@ -126,7 +129,7 @@
                   <article class="card-dark step-card" data-reveal>
                     <span class="num">02 / PREVIEW</span>
                     <h3>See the plan first</h3>
-                    <p><code>--dry-run</code> lists every target, its formats, which tools are ready and which would be installed — without touching files or downloading anything.</p>
+                    <p><code>--dry-run</code> lists every target, its formats, which tools are ready and which would be installed. It does not touch files or download anything.</p>
                     <div class="step-cmd">npx wonderwrap build all --dry-run</div>
                   </article>
                   <article class="card-dark step-card" data-reveal>
@@ -141,9 +144,9 @@
               </section>
 
               <section class="section" id="targets">
-                <span class="kicker" data-reveal>02 — Targets</span>
+                <span class="kicker" data-reveal>02 / Targets</span>
                 <h2 data-reveal>Five platforms. Real native artifacts.</h2>
-                <p class="lede" data-reveal>Each target is a self-contained driver with its own toolchain checks and generated project. One config produces store-ready installers — or skips what this host cannot build and lets the matching CI runner handle it.</p>
+                <p class="lede" data-reveal>Each target is a self-contained driver with its own toolchain checks and generated project. One config produces store-ready installers, or skips what this host cannot build and lets the matching CI runner handle it.</p>
 
                 <div class="targets-grid">
                   <article class="target-card" data-reveal>
@@ -178,13 +181,13 @@
                   </article>
                 </div>
 
-                <div class="callout" data-reveal><strong>No fake cross-compiling.</strong> Desktop and iOS artifacts must be built on their own OS — native WebViews and code signing cannot be faked. <code>wonderwrap build all</code> lists unsupported targets as skipped; run those targets on a matching runner with the CI matrix recipe from the README.</div>
+                <div class="callout" data-reveal><strong>No fake cross-compiling.</strong> Desktop and iOS artifacts must be built on their own OS. Native WebViews and code signing cannot be faked. <code>wonderwrap build all</code> lists unsupported targets as skipped; run those targets on a matching runner with the CI matrix recipe from the README.</div>
               </section>
 
               <section class="section" id="tui">
-                <span class="kicker" data-reveal>03 — Terminal UI</span>
+                <span class="kicker" data-reveal>03 / Terminal UI</span>
                 <h2 data-reveal>A terminal dashboard that looks like the studio.</h2>
-                <p class="lede" data-reveal>Launch <code>wonderwrap tui</code> (alias <code>wonderwrap ui</code>) for the full WonderWrap flow from the keyboard — pick targets, cycle formats, preview, build, diagnose and create a config. Zero dependencies, monochrome, and happy over SSH.</p>
+                <p class="lede" data-reveal>Launch <code>wonderwrap tui</code> (alias <code>wonderwrap ui</code>) for the full WonderWrap flow from the keyboard. Pick targets, cycle formats, preview, build, diagnose and create a config. It has no dependencies, stays monochrome and works well over SSH.</p>
 
                 <div class="tui-layout">
                   <div class="terminal tui-terminal" data-reveal aria-label="Preview of the WonderWrap TUI dashboard">
@@ -217,7 +220,7 @@
                   </div>
 
                   <div class="tui-aside" data-reveal>
-                    <p>Every screen stays monochrome — bold, dim, underline and inverse-video white pills, just like <a href="https://thewonderlandstudio.pages.dev/" target="_blank" rel="noopener">The Wonderland Studio</a>. No colour hues are emitted, even on colour terminals.</p>
+                    <p>Every screen stays monochrome: bold, dim, underline and inverse-video white pills, just like <a href="https://thewonderlandstudio.pages.dev/" target="_blank" rel="noopener">The Wonderland Studio</a>. No colour hues are emitted, even on colour terminals.</p>
                     <ul class="feature-list">
                       <li>Live rows for each target: spinner, duration, artifacts and sizes.</li>
                       <li>Scrollable build logs with <code>PgUp</code>/<code>PgDn</code>, <code>Home</code> and <code>End</code>.</li>
@@ -240,13 +243,13 @@
                       <div class="key-row"><span class="keycap">?</span><span class="key-desc">Help</span></div>
                       <div class="key-row"><span class="keycap">q</span><span class="key-desc">Quit</span></div>
                     </div>
-                    <p class="tui-foot">Needs a real TTY — non-interactive shells exit <code>2</code> and point to <code>wonderwrap build</code>. Set <code>WONDERWRAP_ASCII=1</code> for ASCII glyphs, or <code>--no-color</code> / <code>NO_COLOR</code> for plain text. During a run, scroll logs with <code>↑↓</code> / <code>PgUp</code> / <code>PgDn</code>, follow with <code>End</code>, return with <code>Enter</code>/<code>Esc</code>; <code>Ctrl+C</code> exits with code <code>130</code>.</p>
+                    <p class="tui-foot">Needs a real TTY. Non-interactive shells exit <code>2</code> and point to <code>wonderwrap build</code>. Set <code>WONDERWRAP_ASCII=1</code> for ASCII glyphs, or <code>--no-color</code> / <code>NO_COLOR</code> for plain text. During a run, scroll logs with <code>↑↓</code> / <code>PgUp</code> / <code>PgDn</code>, follow with <code>End</code>, return with <code>Enter</code>/<code>Esc</code>; <code>Ctrl+C</code> exits with code <code>130</code>.</p>
                   </div>
                 </div>
               </section>
 
               <section class="section" id="cli">
-                <span class="kicker" data-reveal>04 — CLI reference</span>
+                <span class="kicker" data-reveal>04 / CLI reference</span>
                 <h2 data-reveal>Every command, one binary.</h2>
                 <p class="lede" data-reveal>Options may appear before or after positional arguments, support <code>--flag=value</code>, and short boolean flags can be grouped (<code>-fy</code>). Unknown options fail with a suggestion instead of being ignored.</p>
 
@@ -289,7 +292,7 @@
                     <h3>Check without changing</h3>
                     <p>Reports per-tool status with versions and sources, marks host-incompatible targets separately and works without a config file.</p>
                     <ul>
-                      <li>Read-only — installs and changes nothing</li>
+                      <li>Read-only. It installs and changes nothing.</li>
                       <li>Prints the exact Linux package command</li>
                       <li>Exits <code>1</code> when a compatible target is missing a tool</li>
                       <li>Great first step in CI</li>
@@ -343,7 +346,7 @@
               </section>
 
               <section class="section" id="config">
-                <span class="kicker" data-reveal>05 — Configuration</span>
+                <span class="kicker" data-reveal>05 / Configuration</span>
                 <h2 data-reveal>One readable config file.</h2>
                 <p class="lede" data-reveal>WonderWrap walks up from the current directory looking for <code>wonderwrap.config.mjs</code>, <code>.js</code>, <code>.cjs</code>, <code>.json</code> or <code>wonderwrap.json</code>. Relative paths resolve against the config file, and unknown keys fail with <em>Did you mean…?</em> suggestions.</p>
 
@@ -379,7 +382,7 @@
                     <div class="spec-list">
                       <div class="spec-item"><div class="spec-key">name</div><div class="spec-desc">Required display name, up to 80 characters.</div></div>
                       <div class="spec-item"><div class="spec-key">packageId</div><div class="spec-desc">Reverse-DNS ID, e.g. <code>com.example.myapp</code>.</div></div>
-                      <div class="spec-item"><div class="spec-key">version</div><div class="spec-desc"><code>x.y.z</code>; minor and patch stay 0–99 for unique Android version codes.</div></div>
+                      <div class="spec-item"><div class="spec-key">version</div><div class="spec-desc"><code>x.y.z</code>; minor and patch stay 0 to 99 for unique Android version codes.</div></div>
                       <div class="spec-item"><div class="spec-key">web</div><div class="spec-desc"><code>{ url }</code> for remote apps or <code>{ dist, buildCommand? }</code> for local builds.</div></div>
                       <div class="spec-item"><div class="spec-key">icon · splash</div><div class="spec-desc">PNG, JPG, WebP, SVG and more; every density is generated. Defaults follow your theme.</div></div>
                       <div class="spec-item"><div class="spec-key">theme</div><div class="spec-desc"><code>background</code> and <code>primary</code> hex colours for icons, splash and system bars.</div></div>
@@ -394,7 +397,7 @@
               </section>
 
               <section class="section" id="api">
-                <span class="kicker" data-reveal>06 — Programmatic API</span>
+                <span class="kicker" data-reveal>06 / Programmatic API</span>
                 <h2 data-reveal>Script it like you own it.</h2>
                 <p class="lede" data-reveal>Everything the CLI does is exported as ESM with full TypeScript definitions. Embed builds in your own release tools, stream progress into your own UI, or bring a custom driver.</p>
 
@@ -428,7 +431,7 @@
 
                   <div class="api-side" data-reveal>
                     <h3>Good to know</h3>
-                    <p><code>build()</code> accepts <code>targetFormats</code> for per-target overrides and <code>onProgress(event)</code> — the terminal UI runs on the same events. A throwing listener never breaks a build.</p>
+                    <p><code>build()</code> accepts <code>targetFormats</code> for per-target overrides and <code>onProgress(event)</code>. The terminal UI runs on the same events. A throwing listener never breaks a build.</p>
                     <p><code>runTui()</code> returns the exit code and accepts injected <code>buildFn</code>, <code>doctorFn</code>, <code>setupFn</code>, <code>cleanFn</code>, <code>initFn</code> and <code>loadConfigFn</code> for tests and embedding. <code>assertInteractive()</code> checks for a usable TTY.</p>
                     <h3>Useful exports</h3>
                     <div class="pill-cloud">
@@ -459,7 +462,7 @@
                   <div>
                     <span class="kicker invert">License</span>
                     <h2>Closed source. All rights reserved.</h2>
-                    <p>WonderWrap is proprietary software by TheWonderlandStudio. No rights are granted except as expressly permitted in the license — the CLI, TUI and docs are provided as-is.</p>
+                    <p>WonderWrap is proprietary software by TheWonderlandStudio. No rights are granted except as expressly permitted in the license. The CLI, TUI and docs are provided as-is.</p>
                   </div>
                   <div class="hero-cta">
                     <a class="btn-primary" href="https://github.com/TheWonderlandStudio/wonderwrap/blob/main/LICENSE" target="_blank" rel="noopener">Read the license</a>
@@ -482,7 +485,7 @@
         <a href="https://github.com/TheWonderlandStudio/wonderwrap" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.npmjs.com/package/wonderwrap" target="_blank" rel="noopener">npm</a>
       </nav>
-      <p class="footer-copy">© 2026 TheWonderlandStudio. All rights reserved. Proprietary — see LICENSE.</p>
+      <p class="footer-copy">© 2026 TheWonderlandStudio. All rights reserved. Proprietary software. See LICENSE.</p>
     </footer>
       </section>
     </main>

@@ -323,7 +323,7 @@ export async function runTui(options = {}) {
       dispatch({
         type: 'init-done',
         loaded,
-        flash: { text: `Created ${created} — ready to build`, tone: 'success', at: clock() },
+        flash: { text: `Created ${created}. Ready to build.`, tone: 'success', at: clock() },
       });
     } catch (error) {
       sink.flush();

@@ -1,4 +1,4 @@
-/* WonderWrap home — studio shell (video backdrop, giant word, bottom-left hero card)
+/* WonderWrap home: studio shell (video backdrop, giant word, bottom-left hero card)
    Uses the shared .background / .center-title / .hero chrome from style.css and
    only tunes the hero card so the title never collides with it at any height. */
 .home .bg-video { filter: grayscale(1) brightness(0.74) contrast(1.05); }

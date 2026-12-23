@@ -1,6 +1,6 @@
 # WonderWrap
 
-**Turn any web app into real, installable native apps — Android, iOS, Windows, macOS and Linux — from one command.**
+**Turn any web app into real, installable native apps (Android, iOS, Windows, macOS and Linux) from one command.**
 
 WonderWrap is a proprietary CLI by [TheWonderlandStudio](https://github.com/TheWonderlandStudio) that takes a remote URL or a local production build (`dist/`) and produces store-ready artifacts with sensible defaults, small binaries and no native project boilerplate to maintain.
 
@@ -31,7 +31,7 @@ npx wonderwrap tui         # or drive everything from an interactive terminal da
 - **Zero-config toolchains.** Missing JDK, Gradle, Android SDK, Rust, Tauri CLI, MSVC Build Tools and Linux WebKitGTK packages are detected and installed automatically on demand (or up front with `wonderwrap setup`).
 - **Remote URL or local `dist/`.** Point WonderWrap at a hosted URL, or let it run your `buildCommand` and embed the production build inside the app. Local apps work offline; remote apps always load the latest deploy.
 - **Branding with sensible defaults.** Drop in an `icon` and `splash` image (PNG, JPG, WebP, SVG…) and WonderWrap generates every density, `.ico` and `.icns`. Without one, a polished default icon is generated from your theme colours.
-- **Interactive terminal dashboard.** `wonderwrap tui` (alias `wonderwrap ui`) shows every target, which ones this host can build, their formats and live build logs — then builds, runs `doctor`/`setup`/`clean`, or walks you through creating a config, all from the keyboard. It is zero-dependency, works over SSH and wears The Wonderland Studio's monochrome black-and-white look.
+- **Interactive terminal dashboard.** `wonderwrap tui` (alias `wonderwrap ui`) shows every target, which ones this host can build, their formats and live build logs. It builds, runs `doctor`/`setup`/`clean`, or walks you through creating a config, all from the keyboard. It is zero-dependency, works over SSH and wears The Wonderland Studio's monochrome black-and-white look.
 - **Validated config with helpful errors.** Typos in option names get "Did you mean…?" suggestions before a single tool runs.
 - **Modular driver architecture.** Each target is a self-contained driver behind a small registry, usable from the programmatic API.
 - **One runtime dependency:** [`sharp`](https://sharp.pixelplumbing.com) for image processing.
@@ -136,7 +136,7 @@ wonderwrap.config.mjs
   wonderwrap-dist/   <name>-<version>.<ext>   e.g. demo-app-1.0.0.apk, demo-app-1.0.0-setup.exe
 ```
 
-- **Generated projects** live in `.wonderwrap/` (configurable via `workDir`) and are rebuilt on each run, so they never drift from your config. They are plain, readable native projects — open `.wonderwrap/desktop/src-tauri` or `.wonderwrap/android` if you want to inspect or debug them.
+- **Generated projects** live in `.wonderwrap/` (configurable via `workDir`) and are rebuilt on each run, so they never drift from your config. They are plain, readable native projects. Open `.wonderwrap/desktop/src-tauri` or `.wonderwrap/android` if you want to inspect or debug them.
 - **Native build output** is captured in `.wonderwrap/logs/` (`android.log`, `ios-archive.log`, `desktop-windows.log`, `web-build.log`, …) and error messages include the tail of that output plus the log path.
 - **Artifacts** are copied into `wonderwrap-dist/` (configurable via `outputDir`) with predictable names.
 
@@ -234,8 +234,8 @@ Checks every tool needed for the given targets (default: all) without installing
 
 Removes generated native projects, staged web assets and logs (`.wonderwrap/android`, `ios`, `desktop`, `web`, `logs`). Signing keys in `.wonderwrap/keys/` are preserved.
 
-- `--output` — also remove the configured output directory.
-- `--all` — remove the entire work directory (`.wonderwrap`), including keys.
+- `--output`: also remove the configured output directory.
+- `--all`: remove the entire work directory (`.wonderwrap`), including keys.
 
 ### `wonderwrap tui`
 
@@ -303,11 +303,11 @@ export default {
 
 | Option        | Type / values                              | Default | Notes |
 | ------------- | ------------------------------------------ | ------- | ----- |
-| `name`        | string, required, ≤ 80 chars               | —       | Display name. Cannot contain `< > : " / \ \| ? *`. |
-| `packageId`   | string, required                           | —       | Reverse-DNS, at least two segments, letters/digits, each segment starts with a letter (e.g. `com.example.myapp`). |
-| `version`     | `x.y.z`, required in effect                | `1.0.0` | Minor and patch must be 0–99 (keeps Android `versionCode` unique). |
-| `web`         | `{ url }` or `{ dist, buildCommand? }`     | —       | Required. See [Web sources](#web-sources-remote-url-vs-local-dist). A plain string is accepted as shorthand for a URL or dist path. |
-| `description` | string, ≤ 400 chars                        | `<name> — packaged with WonderWrap` | Used for desktop bundle metadata. |
+| `name`        | string, required, ≤ 80 chars               | none    | Display name. Cannot contain `< > : " / \ \| ? *`. |
+| `packageId`   | string, required                           | none    | Reverse-DNS, at least two segments, letters/digits, each segment starts with a letter (e.g. `com.example.myapp`). |
+| `version`     | `x.y.z`, required in effect                | `1.0.0` | Minor and patch must be 0 to 99 (keeps Android `versionCode` unique). |
+| `web`         | `{ url }` or `{ dist, buildCommand? }`     | none    | Required. See [Web sources](#web-sources-remote-url-vs-local-dist). A plain string is accepted as shorthand for a URL or dist path. |
+| `description` | string, ≤ 400 chars                        | `<name>, packaged with WonderWrap` | Used for desktop bundle metadata. |
 | `author`      | string, ≤ 150 chars                        | `TheWonderlandStudio` | Publisher / copyright holder. |
 | `homepage`    | http(s) URL                                | none    | Desktop bundle homepage. |
 | `icon`        | image path                                 | generated | PNG, JPG/JPEG, WebP, SVG, GIF, AVIF, TIFF. |
@@ -332,8 +332,8 @@ Unknown option names are rejected with a suggestion instead of being silently ig
 | ------------------- | ------- | ----- |
 | `formats`           | `['apk']` | `apk`, `aab`. |
 | `minSdk`            | `24`    | Integer, 21 up to `targetSdk`. |
-| `targetSdk`         | `36`    | Integer, 24–36. Also used as `compileSdk`. |
-| `versionCode`       | computed | `major * 10000 + minor * 100 + patch` (e.g. `2.4.1` → `20401`), overridable with any integer 1–2,100,000,000. |
+| `targetSdk`         | `36`    | Integer, 24 to 36. Also used as `compileSdk`. |
+| `versionCode`       | computed | `major * 10000 + minor * 100 + patch` (e.g. `2.4.1` → `20401`), overridable with any integer from 1 to 2,100,000,000. |
 | `buildToolsVersion` | `36.0.0` | Must be present in the SDK (auto-installed if missing). |
 | `permissions`       | `['INTERNET']` | Short names (`CAMERA`) or full names (`android.permission.CAMERA`). `INTERNET` is always included. |
 | `signing`           | local auto key | See [Android signing](#android-signing). |
@@ -343,7 +343,7 @@ Unknown option names are rejected with a suggestion instead of being silently ig
 | Option             | Default | Notes |
 | ------------------ | ------- | ----- |
 | `formats`          | `['ipa']` | |
-| `deploymentTarget` | `15.0`  | Major version 13–30. |
+| `deploymentTarget` | `15.0`  | Major version 13 to 30. |
 | `teamId`           | none    | 10-character Apple Developer Team ID. When omitted, WonderWrap builds an **unsigned** IPA (requires no Apple account). |
 | `exportMethod`     | `development` | Used with `teamId`: `development`, `ad-hoc`, `app-store-connect`, `enterprise`. |
 | `buildNumber`      | `1`     | One to three dot-separated numbers (`1`, `1.0.0`, …). Maps to `CURRENT_PROJECT_VERSION`. |
@@ -425,7 +425,7 @@ Apps must be single-page apps (or static sites) whose routes work when served fr
 
 ### Android signing
 
-**Default — automatic local key.** On the first build WonderWrap generates a 2048-bit RSA keystore valid for 10,000 days at `.wonderwrap/keys/android-release.jks` (alias `wonderwrap`) with a random password stored in `.wonderwrap/keys/android-release.password`, and writes `.wonderwrap/android/keystore.properties`. Later builds reuse it, so release builds are upgrade-compatible across runs. `.wonderwrap/` is gitignored — **back up this key** if you distribute builds outside a store, and keep it private: anyone with the keystore can sign updates as your app.
+**Default: automatic local key.** On the first build WonderWrap generates a 2048-bit RSA keystore valid for 10,000 days at `.wonderwrap/keys/android-release.jks` (alias `wonderwrap`) with a random password stored in `.wonderwrap/keys/android-release.password`, and writes `.wonderwrap/android/keystore.properties`. Later builds reuse it, so release builds are upgrade-compatible across runs. `.wonderwrap/` is gitignored. **Back up this key** if you distribute builds outside a store, and keep it private: anyone with the keystore can sign updates as your app.
 
 **Custom keystore** (recommended for Play Store uploads or team builds):
 
@@ -481,7 +481,7 @@ Desktop apps are generated Tauri v2 shells. The web app is either loaded from yo
 - `Cargo.toml` release profile: `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, `strip = true`.
 - NSIS installers use LZMA compression and per-user install mode (`currentUser`, no administrator prompt).
 - Windows uses `downloadBootstrapper` for WebView2: a tiny bootstrapper is embedded and WebView2 (preinstalled on Windows 11 and most Windows 10 machines) is fetched only if missing.
-- Only the window and core capabilities are enabled in Tauri — no filesystem, shell or HTTP plugins.
+- Only the window and core capabilities are enabled in Tauri: no filesystem, shell or HTTP plugins.
 
 **Windows notes**
 
@@ -491,7 +491,7 @@ Desktop apps are generated Tauri v2 shells. The web app is either loaded from yo
 **macOS notes**
 
 - Xcode command-line tools are required (Xcode is checked for iOS only; the Tauri build uses the system toolchain).
-- The DMG is not notarized/signed automatically — configure `bundle.macOS.signingIdentity` in `.wonderwrap/desktop/src-tauri/tauri.conf.json` directly if you need distribution outside your machine, or sign/notarize the produced DMG with `codesign`/`xcrun notarytool`.
+- The DMG is not notarized/signed automatically. Configure `bundle.macOS.signingIdentity` in `.wonderwrap/desktop/src-tauri/tauri.conf.json` directly if you need distribution outside your machine, or sign/notarize the produced DMG with `codesign`/`xcrun notarytool`.
 
 **Linux notes**
 
@@ -514,13 +514,13 @@ WonderWrap keeps downloaded tools in `~/.wonderwrap/toolchains` (override the ro
 | Rust | `cargo`/`rustc` in `CARGO_HOME`/PATH | rustup (`stable` toolchain) |
 | Tauri CLI 2 | cache `tauri-cli` | `npm install @tauri-apps/cli@2.13.1` into the cache |
 | MSVC Build Tools | `vswhere` (VC Tools component), `cl` on PATH | `winget install` of Visual Studio 2022 Build Tools with the C++ workload |
-| Xcode | `xcodebuild` on PATH (macOS only) | Manual — install from the Mac App Store |
+| Xcode | `xcodebuild` on PATH (macOS only) | Manual: install from the Mac App Store |
 | Linux deps | Distro package checks for WebKitGTK 4.1, GTK 3, librsvg, patchelf, etc. + format-specific packaging tools | `apt-get` / `dnf` / `pacman` when running as root; otherwise prints the exact command |
 
 - Tools are installed **on demand** during `build`, unless `autoSetup: false` in the config or `--no-setup` is passed. `wonderwrap setup` pre-installs them.
 - When a tool is missing and automatic setup is disabled, the error states exactly what is missing and why it is needed. When installation fails, WonderWrap includes the last lines of the installer output.
 - Tool installation never prompts, so it works the same in a terminal and in CI.
-- Check the environment for a clean state with `wonderwrap doctor` — it never changes anything.
+- Check the environment for a clean state with `wonderwrap doctor`. It never changes anything.
 
 ---
 
@@ -590,7 +590,7 @@ const summary = await build({
 console.log(summary.artifacts.map((a) => a.path));
 ```
 
-`build()` also accepts `targetFormats` (per-target format overrides, e.g. `{ android: ['apk', 'aab'], windows: ['exe', 'msi'] }`) and an `onProgress(event)` callback that receives `start`, `phase`, `target-start`, `target-done`, `target-failed`, `target-skipped` and `done` events — the terminal UI is built on the same events. To embed the TUI itself, call `runTui({ cwd, input, output, ... })`; it returns the exit code and accepts injected `buildFn`, `doctorFn`, `setupFn`, `cleanFn`, `initFn` and `loadConfigFn` for tests.
+`build()` also accepts `targetFormats` (per-target format overrides, e.g. `{ android: ['apk', 'aab'], windows: ['exe', 'msi'] }`) and an `onProgress(event)` callback that receives `start`, `phase`, `target-start`, `target-done`, `target-failed`, `target-skipped` and `done` events. The terminal UI is built on the same events. To embed the TUI itself, call `runTui({ cwd, input, output, ... })`; it returns the exit code and accepts injected `buildFn`, `doctorFn`, `setupFn`, `cleanFn`, `initFn` and `loadConfigFn` for tests.
 
 Useful exports:
 
@@ -639,7 +639,7 @@ await build({ targets: ['android'], registry });
 | Android build failed | Read `.wonderwrap/logs/android.log`; `wonderwrap doctor android` shows which tool or SDK package is missing. |
 | `SDK location not found` | Run `wonderwrap setup android` or let auto-setup install the SDK; alternatively set `ANDROID_HOME`. |
 | Keystore password missing | Export the variable named by `android.signing.storePasswordEnv`, or set `storePassword`. |
-| iOS/macOS/Linux target skipped in `build all` | That platform cannot be built on the current OS — see the skip reason in the summary and use a matching runner or CI. |
+| iOS/macOS/Linux target skipped in `build all` | That platform cannot be built on the current OS. See the skip reason in the summary and use a matching runner or CI. |
 | Desktop build fails on Windows | Make sure the Visual Studio C++ workload is installed (`wonderwrap setup windows`); check `.wonderwrap/logs/desktop-windows.log`. |
 | Linux build reports missing libraries | Run the printed install command from `doctor`/`build`, or re-run as root so WonderWrap installs them. |
 | First desktop build is slow | Rust compiles Tauri and its dependencies once; rebuilds reuse the Cargo cache. |
@@ -672,7 +672,7 @@ src/
   help.js                 CLI help text
   index.js / index.d.ts   Public programmatic API and types
 test/                     node:test suites (no extra test dependencies)
-docs/                     Static GitHub Pages site (home, docs, demo, 404 — no build step)
+docs/                     Static GitHub Pages site (home, docs, demo, 404; no build step)
 ```
 
 Run the tests:
@@ -689,7 +689,7 @@ npm run smoke            # CLI --help
 
 The site lives in `docs/` as plain static HTML/CSS/JS with no build step, styled to match [The Wonderland Studio](https://thewonderlandstudio.pages.dev/). `.github/workflows/pages.yml` publishes it with GitHub Pages on every push to `main` that touches `docs/`.
 
-- **Pages:** `index.html` (home), `docs.html` (documentation), `demo.html` (in-browser demo preview). The demo loads a built-in sample, drops in HTML files or folders, unpacks ZIP archives locally, or fetches a public GitHub repo via jsDelivr — then renders it in a sandboxed iframe.
+- **Pages:** `index.html` (home), `docs.html` (documentation), `demo.html` (in-browser demo). The demo has two sections: a build terminal and a preview browser. Load the built-in sample, drop in HTML files or a folder, unpack a ZIP archive locally, or fetch a public GitHub repo via jsDelivr, then preview it in a sandboxed frame. In the terminal, `wonderwrap build apk`, `wonderwrap build exe` and `wonderwrap build zip` build real download files on your device. ZIP checksums run on `wonderwrap-pack.wasm`, APK signing uses WebCrypto, and no file leaves the browser. The demo assets are `wonderwrap-apk-template.bin`, `wonderwrap-exe-launcher.bin` and `wonderwrap-pack.wasm`.
 - **URL (once Pages is enabled):** <https://thewonderlandstudio.github.io/wonderwrap/>
 - **One-time setup:** in the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. Private repositories need a GitHub plan that includes Pages.
 - **Local preview:** run `npx serve docs` (or `python -m http.server --directory docs 8080`) and open the printed URL.
@@ -700,8 +700,8 @@ The site lives in `docs/` as plain static HTML/CSS/JS with no build step, styled
 
 ## Contributing
 
-Contributions are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: create a branch, keep runtime dependencies minimal (ESM, `node:test`; only `sharp` is used for image work), make sure `npm test` passes, and describe what you verified (real builds on which OS) in the PR. By contributing you agree to the contribution terms in `CONTRIBUTING.md`.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: create a branch, keep runtime dependencies minimal (ESM, `node:test`; only `sharp` is used for image work), make sure `npm test` passes, and describe what you verified (real builds on which OS) in the PR. By contributing you agree to the contribution terms in `CONTRIBUTING.md`.
 
 ## License
 
-Proprietary — see [LICENSE](LICENSE). © 2026 TheWonderlandStudio. All rights reserved. This software is closed source; no rights are granted except as expressly permitted by TheWonderlandStudio.
+Proprietary software. See [LICENSE](LICENSE). © 2026 TheWonderlandStudio. All rights reserved. This software is closed source; no rights are granted except as expressly permitted by TheWonderlandStudio.
