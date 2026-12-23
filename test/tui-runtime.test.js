@@ -110,6 +110,9 @@ async function startTui(t, options = {}) {
     env: options.env ?? {},
     color: options.color ?? false,
     tickMs: 5,
+    // Pin the simulated host so the expectations below hold on Linux, macOS and Windows CI.
+    platform: 'win32',
+    arch: 'x64',
     ...options,
   });
   const tracked = promise.then(
@@ -211,7 +214,8 @@ test('build flow streams logs and progress into the running screen', async (t) =
   assert.equal(options.dryRun, false);
   assert.equal(options.setup, undefined);
   assert.equal(options.cwd, dir);
-  assert.equal(options.platform, process.platform);
+  assert.equal(options.platform, 'win32');
+  assert.equal(options.arch, 'x64');
   assert.equal(typeof options.onProgress, 'function');
   assert.equal(typeof options.logger.info, 'function');
   await waitFrame(output, 'Building');
@@ -570,7 +574,8 @@ test('help, no-project hints, Escape key timeout and resize work in a live sessi
   // Help opens with "?" and a lone Escape (no sequence) closes it after the short timeout.
   input.emit('data', '?');
   await waitFrame(output, 'Move target');
-  assert.match(frame(output), /Dashboard/);
+  assert.match(frame(output), /DASHBOARD/);
+  assert.match(frame(output), /TheWonderlandStudio/);
   input.emit('data', '\x1b');
   await waitFor(() => frame(output).includes('No WonderWrap project here yet') && !frame(output).includes('Move target'), 'help to close on Escape', output);
 
@@ -606,13 +611,15 @@ test('WONDERWRAP_ASCII switches glyphs while color defaults on for TTY output', 
   await waitFrame(ascii.output, '> [x] Android');
   assert.ok(!frame(ascii.output).includes('❯'));
   assert.ok(!frame(ascii.output).includes('•'));
-  assert.ok(!ascii.output.text.includes('\x1b[1;35m'), 'ASCII session had no color configured');
+  assert.ok(!ascii.output.text.includes('\x1b[1;7m'), 'ASCII session had no color configured');
+  assert.ok(!ascii.output.text.includes('\x1b[7m'), 'no inverse pills without colour');
   ascii.input.emit('data', 'q');
   assert.equal(await ascii.promise, 0);
 
   const colored = await startTui(t, { cwd: dir, loadConfigFn: async () => loaded, env: {}, color: undefined });
   await waitFrame(colored.output, 'Demo App');
-  assert.ok(colored.output.text.includes('\x1b[1;35m'), 'color is used by default on a TTY');
+  assert.ok(colored.output.text.includes('\x1b[1;7m'), 'white brand pills are used by default on a TTY');
+  assert.doesNotMatch(colored.output.text, /\x1b\[[0-9;]*(3[0-7]|9[0-7])m/, 'the palette stays monochrome');
   assert.ok(stripAnsi(colored.output.text).includes('❯ [x] Android'));
   colored.input.emit('data', '\x03');
   assert.equal(await colored.promise, 130);
