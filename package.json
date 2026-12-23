@@ -29,7 +29,7 @@
     "type": "git",
     "url": "git+https://github.com/TheWonderlandStudio/wonderwrap.git"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "TheWonderlandStudio",
   "type": "module",
   "bin": {

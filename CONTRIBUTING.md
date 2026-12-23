@@ -7,7 +7,7 @@ Thanks for your interest in improving WonderWrap! This guide covers how to set u
 - **Be kind and constructive.** Discuss ideas and code, not people.
 - **Open an issue first for large changes** (new targets, config format changes, new dependencies) so we can agree on the design before you invest time.
 - **Small, focused pull requests** are easier to review and land faster than one big "misc changes" PR.
-- By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+- WonderWrap is proprietary, closed-source software. By contributing, you agree that your contributions become the property of TheWonderlandStudio and may be used, modified and distributed as part of WonderWrap under its [proprietary license](LICENSE) without further notice or compensation. Do not contribute code you do not have the right to assign.
 
 ## Development setup
 

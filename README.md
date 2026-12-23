@@ -2,7 +2,7 @@
 
 **Turn any web app into real, installable native apps — Android, iOS, Windows, macOS and Linux — from one command.**
 
-WonderWrap is an open-source CLI by [TheWonderlandStudio](https://github.com/TheWonderlandStudio) that takes a remote URL or a local production build (`dist/`) and produces store-ready artifacts with sensible defaults, small binaries and no native project boilerplate to maintain.
+WonderWrap is a proprietary CLI by [TheWonderlandStudio](https://github.com/TheWonderlandStudio) that takes a remote URL or a local production build (`dist/`) and produces store-ready artifacts with sensible defaults, small binaries and no native project boilerplate to maintain.
 
 ```bash
 npx wonderwrap init        # answer a few questions
@@ -686,8 +686,8 @@ npm run smoke            # CLI --help
 
 ## Contributing
 
-Issues and pull requests are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: fork, create a branch, keep runtime dependencies minimal (ESM, `node:test`; only `sharp` is used for image work), make sure `npm test` passes, and describe what you verified (real builds on which OS) in the PR.
+Contributions are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: create a branch, keep runtime dependencies minimal (ESM, `node:test`; only `sharp` is used for image work), make sure `npm test` passes, and describe what you verified (real builds on which OS) in the PR. By contributing you agree to the contribution terms in `CONTRIBUTING.md`.
 
 ## License
 
-[MIT](LICENSE) © TheWonderlandStudio
+Proprietary — see [LICENSE](LICENSE). © 2026 TheWonderlandStudio. All rights reserved. This software is closed source; no rights are granted except as expressly permitted by TheWonderlandStudio.
