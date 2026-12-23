@@ -31,7 +31,7 @@ npx wonderwrap tui         # or drive everything from an interactive terminal da
 - **Zero-config toolchains.** Missing JDK, Gradle, Android SDK, Rust, Tauri CLI, MSVC Build Tools and Linux WebKitGTK packages are detected and installed automatically on demand (or up front with `wonderwrap setup`).
 - **Remote URL or local `dist/`.** Point WonderWrap at a hosted URL, or let it run your `buildCommand` and embed the production build inside the app. Local apps work offline; remote apps always load the latest deploy.
 - **Branding with sensible defaults.** Drop in an `icon` and `splash` image (PNG, JPG, WebP, SVG…) and WonderWrap generates every density, `.ico` and `.icns`. Without one, a polished default icon is generated from your theme colours.
-- **Interactive terminal dashboard.** `wonderwrap tui` (alias `wonderwrap ui`) shows every target, which ones this host can build, their formats and live build logs — then builds, runs `doctor`/`setup`/`clean`, or walks you through creating a config, all from the keyboard. It is zero-dependency and works over SSH.
+- **Interactive terminal dashboard.** `wonderwrap tui` (alias `wonderwrap ui`) shows every target, which ones this host can build, their formats and live build logs — then builds, runs `doctor`/`setup`/`clean`, or walks you through creating a config, all from the keyboard. It is zero-dependency, works over SSH and wears The Wonderland Studio's monochrome black-and-white look.
 - **Validated config with helpful errors.** Typos in option names get "Did you mean…?" suggestions before a single tool runs.
 - **Modular driver architecture.** Each target is a self-contained driver behind a small registry, usable from the programmatic API.
 - **One runtime dependency:** [`sharp`](https://sharp.pixelplumbing.com) for image processing.
@@ -262,7 +262,22 @@ The dashboard lists every target in a stable order (Android, iOS, Windows, macOS
 
 While a build runs, each target updates in place with a spinner, duration, artifact names and sizes; console output streams into a log panel that follows the tail. Use `↑`/`↓` or `PgUp`/`PgDn` to scroll, `Home`/`End` to jump and follow again, then `Enter`/`Esc` to return to the dashboard when the run finishes. A failure shows the error and hint above the logs; `Ctrl+C` quits immediately with exit code `130`. Long lists are clipped to the terminal size and every line is truncated to the terminal width, so resizing is safe.
 
-Colour is enabled automatically on a TTY and disabled with `--no-color` or `NO_COLOR`. Set `WONDERWRAP_ASCII=1` to replace Unicode glyphs and box/line characters with plain ASCII for limited consoles or screen readers. The TUI never writes outside the project's normal work/output directories and never uploads anything.
+The interface follows [The Wonderland Studio](https://thewonderlandstudio.pages.dev/) look: a strict black-and-white palette with no colour hues, bold uppercase section labels, and inverse-video white "pills" for the wordmark, active keys and selected state. On colour terminals the same monochrome styling is emitted as bold, underline and inverse ANSI codes; pass `--no-color` or set `NO_COLOR` for plain text. Set `WONDERWRAP_ASCII=1` to replace Unicode glyphs and line characters with plain ASCII for limited consoles or screen readers.
+
+```text
+ WONDERWRAP  v0.1.0  •  Dashboard                            Windows • Node v24.16.0
+────────────────────────────────────────────────────────────────────────────────────
+  My App  •  com.example.myapp  •  v1.0.0
+  TARGETS   ↑↓ move • space toggle • ←→ formats
+  ❯ [x] Android   apk, aab           selected
+    [-] iOS       ipa                [ unavailable • needs macOS ]
+    [x] Windows   exe                selected
+  Selected 2 of 2 buildable  •  Dry run off  •  Auto-setup on
+────────────────────────────────────────────────────────────────────────────────────
+  [b Build]  [d] Doctor  [s] Setup  [x] Clean  [?] Help  [q] Quit
+```
+
+The TUI never writes outside the project's normal work/output directories and never uploads anything.
 
 ---
 
