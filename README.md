@@ -672,7 +672,7 @@ src/
   help.js                 CLI help text
   index.js / index.d.ts   Public programmatic API and types
 test/                     node:test suites (no extra test dependencies)
-docs/                     Static GitHub Pages site (home, docs, demo, 404; no build step)
+docs/                     Static site (home, docs, demo, 404; no build step)
 ```
 
 Run the tests:
@@ -687,11 +687,9 @@ npm run smoke            # CLI --help
 
 ## Documentation site
 
-The site lives in `docs/` as plain static HTML/CSS/JS with no build step, styled to match [The Wonderland Studio](https://thewonderlandstudio.pages.dev/). `.github/workflows/pages.yml` publishes it with GitHub Pages on every push to `main` that touches `docs/`.
+The site lives in `docs/` as plain static HTML/CSS/JS with no build step, styled to match [The Wonderland Studio](https://thewonderlandstudio.pages.dev/). It is not deployed automatically. Host the `docs/` folder on any static host, or preview it locally.
 
 - **Pages:** `index.html` (home), `docs.html` (documentation), `demo.html` (in-browser demo). The demo has two sections: a build terminal and a preview browser. Load the built-in sample, drop in HTML files or a folder, unpack a ZIP archive locally, or fetch a public GitHub repo via jsDelivr, then preview it in a sandboxed frame. In the terminal, `wonderwrap build apk`, `wonderwrap build exe` and `wonderwrap build zip` build real download files on your device. ZIP checksums run on `wonderwrap-pack.wasm`, APK signing uses WebCrypto, and no file leaves the browser. The demo assets are `wonderwrap-apk-template.bin`, `wonderwrap-exe-launcher.bin` and `wonderwrap-pack.wasm`.
-- **URL (once Pages is enabled):** <https://thewonderlandstudio.github.io/wonderwrap/>
-- **One-time setup:** in the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. Private repositories need a GitHub plan that includes Pages.
 - **Local preview:** run `npx serve docs` (or `python -m http.server --directory docs 8080`) and open the printed URL.
 
 `docs/` is excluded from the npm tarball (see `files` in `package.json`).
