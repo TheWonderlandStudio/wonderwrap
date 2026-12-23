@@ -93,7 +93,7 @@ test('dashboard shows project details, host-aware targets and key hints', () => 
   const state = dashboard();
   const text = renderText(state);
 
-  assert.match(text, /WonderWrap v0\.1\.0\s+•\s+Dashboard/);
+  assert.match(text, /WONDERWRAP  v0\.1\.0\s+•\s+Dashboard/);
   assert.match(text, /Windows • Node v24\.0\.0/);
   assert.match(text, /Demo App\s+•\s+com\.example\.demo\s+•\s+v1\.0\.0/);
   assert.match(text, /Web\s+https:\/\/example\.com\/ \(remote URL\)/);
@@ -103,10 +103,10 @@ test('dashboard shows project details, host-aware targets and key hints', () => 
   const rows = lines(state).filter((line) => /^\s+[❯ ] \[[x\- ]\] /.test(line));
   assert.equal(rows.length, 5);
   assert.match(rows[0], /❯ \[x\] Android\s+apk\s+selected/);
-  assert.match(rows[1], /\[-\] iOS\s+ipa\s+unavailable • needs macOS/);
+  assert.match(rows[1], /\[-\] iOS\s+ipa\s+\[ unavailable • needs macOS \]/);
   assert.match(rows[2], /\[x\] Windows\s+exe\s+selected/);
-  assert.match(rows[3], /\[-\] macOS\s+dmg\s+unavailable • needs macOS/);
-  assert.match(rows[4], /\[-\] Linux\s+appimage, deb\s+unavailable • needs Linux/);
+  assert.match(rows[3], /\[-\] macOS\s+dmg\s+\[ unavailable • needs macOS \]/);
+  assert.match(rows[4], /\[-\] Linux\s+appimage, deb\s+\[ unavailable • needs Linux \]/);
 
   assert.match(text, /Selected 2 of 2 buildable\s+•\s+Dry run off\s+•\s+Auto-setup on/);
   assert.match(text, /b Build\s+d Doctor\s+s Setup\s+x Clean\s+\? Help\s+q Quit/);
@@ -134,7 +134,7 @@ test('dashboard shows project details, host-aware targets and key hints', () => 
   assert.match(mac, /Selected 3 of 3 buildable/);
   const macRows = lines(dashboard({ host: 'darwin', height: 36 })).filter((line) => /^\s+[❯ ] \[[x\- ]\] /.test(line));
   assert.match(macRows[1], /\[x\] iOS\s+ipa\s+selected/);
-  assert.match(macRows[2], /\[-\] Windows\s+exe\s+unavailable • needs Windows/);
+  assert.match(macRows[2], /\[-\] Windows\s+exe\s+\[ unavailable • needs Windows \]/);
 });
 
 test('dashboard renders local dist configs, flash messages, empty and broken states', () => {
@@ -162,7 +162,7 @@ test('dashboard renders local dist configs, flash messages, empty and broken sta
   assert.match(emptyText, /No WonderWrap project here yet/);
   assert.match(emptyText, /Press n to create a project/);
   assert.match(emptyText, /n New project\s+r Reload\s+\? Help\s+q Quit/);
-  assert.doesNotMatch(emptyText, /Targets/);
+  assert.doesNotMatch(emptyText, /TARGETS/);
   assert.doesNotMatch(emptyText, /Selected/);
 
   // Broken config: error card with hint and reload hint.
@@ -186,7 +186,7 @@ test('dashboard keeps the footer visible in short terminals and clips long lists
   assert.match(rendered[0], /Dashboard/);
   assert.ok(rendered.some((line) => /b Build.*q Quit/.test(line)), 'primary hotkeys stay visible');
   assert.match(rendered.at(-1), /r Reload/);
-  assert.match(renderText(short), /Targets/);
+  assert.match(renderText(short), /TARGETS/);
 
   // Medium terminal keeps the whole footer.
   const state = dashboard({ width: 80, height: 16 });
@@ -209,7 +209,7 @@ test('build run screen shows live targets, logs and progress footer', () => {
   state = reduceEvent(state, { type: 'tick' }, { now: 6500 });
 
   const text = renderText(state);
-  assert.match(text, /WonderWrap v0\.1\.0\s+•\s+Building • Android/);
+  assert.match(text, /WONDERWRAP  v0\.1\.0\s+•\s+Building • Android/);
   assert.match(text, /1\.5s\s+•\s+⠙ running/);
   assert.match(targetRow(state, 'Android'), /⠙ Android\s+apk\s+building…/);
   assert.match(targetRow(state, 'Windows'), /○ Windows\s+exe\s+waiting/);
@@ -331,7 +331,7 @@ test('run screen shows artifacts, failures, dry-run plans and scrolling logs', (
   );
   dry = reduceEvent(dry, { type: 'run-done', ok: true, summary: { ok: true, dryRun: true, durationMs: 200, outputDir: path.join(PROJECT, 'wonderwrap-dist'), targets: [] } }, { now: 2300 });
   text = renderText(dry);
-  assert.match(text, /WonderWrap v0\.1\.0\s+•\s+Previewing build plan/);
+  assert.match(text, /WONDERWRAP  v0\.1\.0\s+•\s+Previewing build plan/);
   assert.match(targetRow(dry, 'Android'), /● Android\s+apk\s+plan ready • 1\/2 tools ready • 1 would be installed • outputs: apk/);
   assert.match(targetRow(dry, 'Windows'), /● Windows\s+exe, msi\s+plan ready • no tools required • outputs: exe, msi/);
   assert.match(text, /Dry run — no files were built and no tools were installed\./);
@@ -426,6 +426,11 @@ test('color mode wraps the same visible text in ANSI and ASCII mode swaps glyphs
   assert.ok(renderLines(colored).some((line) => line.includes('\x1b[')));
   assert.deepEqual(renderLines(colored).map(stripAnsi), renderLines(plain));
   assert.equal(renderText(colored), renderText(plain));
+
+  // The studio look is monochrome: bold/dim/underline/inverse only, no colour hues.
+  const coloredAll = renderLines(colored).join('\n');
+  assert.ok(coloredAll.includes('\x1b[1;7m'), 'white pills use inverse video');
+  assert.doesNotMatch(coloredAll, /\x1b\[[0-9;]*(3[0-7]|9[0-7])m/, 'no hue colours are used');
 
   let run = press(plain, 'b', 2000);
   run = progress(run, { type: 'target-start', target: 'android', label: 'Android', formats: ['apk'] }, 2100);

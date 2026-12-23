@@ -111,20 +111,26 @@ function wrapPlain(text, width) {
   return lines.length > 0 ? lines : [''];
 }
 
+/**
+ * Monochrome palette inspired by The Wonderland Studio site: pure black and
+ * white, no hues. Emphasis comes from bold, underline and inverse "pills"
+ * (white background, black text) instead of rainbow colours.
+ */
 function styler(color) {
   const paint = (code, text) => (color ? `\x1b[${code}m${text}\x1b[0m` : String(text));
   return {
     bold: (text) => paint('1', text),
     dim: (text) => paint('2', text),
-    red: (text) => paint('31', text),
-    green: (text) => paint('32', text),
-    yellow: (text) => paint('33', text),
-    blue: (text) => paint('34', text),
-    magenta: (text) => paint('35', text),
-    cyan: (text) => paint('36', text),
-    gray: (text) => paint('90', text),
-    brand: (text) => paint('1;35', text),
+    underline: (text) => paint('4', text),
     inverse: (text) => paint('7', text),
+    red: (text) => paint('1;7', text),
+    green: (text) => paint('1', text),
+    yellow: (text) => paint('4', text),
+    blue: (text) => paint('4', text),
+    magenta: (text) => paint('1', text),
+    cyan: (text) => paint('1', text),
+    gray: (text) => paint('2', text),
+    brand: (text) => paint('1;7', text),
   };
 }
 
@@ -156,12 +162,13 @@ function shortReason(reason) {
   return match ? `needs ${match[1]}` : reason;
 }
 
+/** Key caps and primary actions render as white pills, like the studio's buttons. */
 function hot(st, text) {
-  return st.bold(st.cyan(text));
+  return st.brand(text);
 }
 
 function header(state, st, g, title, right = '') {
-  const left = ` ${st.brand('WonderWrap')} ${st.dim(`v${state.version || VERSION}`)}  ${st.dim(g.bullet)}  ${title}`;
+  const left = `${st.brand(' WONDERWRAP ')} ${st.dim(`v${state.version || VERSION}`)}  ${st.dim(g.bullet)}  ${title}`;
   // Keep one spare column so the runtime never truncates the right-hand status.
   const gap = Math.max(1, state.width - 1 - visibleLength(left) - visibleLength(right) - 1);
   const separator = st.dim(g.hline.repeat(Math.max(0, state.width - 1)));
@@ -172,8 +179,8 @@ function flashLine(flash, st, g) {
   const tone = flash.tone || 'info';
   if (tone === 'warn') return `  ${st.yellow(`${g.warn} ${flash.text}`)}`;
   if (tone === 'error') return `  ${st.red(`${g.fail} ${flash.text}`)}`;
-  if (tone === 'success') return `  ${st.green(`${g.ok} ${flash.text}`)}`;
-  return `  ${st.cyan(`${g.bullet} ${flash.text}`)}`;
+  if (tone === 'success') return `  ${st.brand(`${g.ok} ${flash.text}`)}`;
+  return `  ${st.dim(`${g.bullet} ${flash.text}`)}`;
 }
 
 /** Place body above the footer, push the footer to the bottom and keep the frame within the terminal. */
@@ -196,7 +203,7 @@ function loadingScreen(state, st, g) {
   return [
     ...header(state, st, g, st.bold('Loading'), st.dim(hostLabel(state.host))),
     '',
-    `  ${SPINNER[state.ascii ? 'ascii' : 'unicode'][state.tick % 6]} ${st.dim('Loading project…')}`,
+    `  ${st.brand(SPINNER[state.ascii ? 'ascii' : 'unicode'][state.tick % 6])} ${st.dim('Loading project…')}`,
   ];
 }
 
@@ -225,7 +232,7 @@ function renderDashboard(state, st, g) {
     lines.push(`  ${st.dim('Create a wonderwrap.config.mjs to wrap this web app as a native app for')}`);
     lines.push(`  ${st.dim('Android, iOS, Windows, macOS and Linux. Nothing leaves your machine.')}`);
     lines.push('');
-    lines.push(`  ${st.bold('Press')} ${hot(st, 'n')} ${st.bold('to create a project')} ${st.dim(`${g.bullet} name, package ID, version and web URL.`)}`);
+    lines.push(`  ${st.bold('Press')} ${st.brand('n')} ${st.bold('to create a project')} ${st.dim(`${g.bullet} name, package ID, version and web URL.`)}`);
     lines.push('');
     lines.push(`  ${st.dim('Prefer flags? Run')} ${st.cyan('wonderwrap init')} ${st.dim('in your shell.')}`);
     const footer = footerBar(state, st, g, [
@@ -235,13 +242,13 @@ function renderDashboard(state, st, g) {
   }
 
   const project = state.project;
-  lines.push(`  ${st.bold(project.name)}  ${st.dim(g.bullet)}  ${project.packageId}  ${st.dim(g.bullet)}  v${project.version}`);
+  lines.push(`  ${st.bold(project.name)}  ${st.dim(g.bullet)}  ${st.dim(project.packageId)}  ${st.dim(g.bullet)}  ${st.inverse(` v${project.version} `)}`);
   const web = project.webMode === 'url'
     ? `${st.cyan(project.webUrl)} ${st.dim('(remote URL)')}`
     : `${st.cyan(displayPath(state.cwd, project.webDist))} ${st.dim(`(local dist${project.buildCommand ? ` ${g.bullet} build: ${project.buildCommand}` : ''})`)}`;
-  lines.push(`  ${st.dim('Web     ')} ${web}`);
-  lines.push(`  ${st.dim('Output  ')} ${displayPath(state.cwd, project.outputDir)}`);
-  lines.push(`  ${st.dim('Config  ')} ${displayPath(state.cwd, project.configPath)}`);
+  lines.push(`  ${st.bold('Web     ')} ${web}`);
+  lines.push(`  ${st.bold('Output  ')} ${displayPath(state.cwd, project.outputDir)}`);
+  lines.push(`  ${st.bold('Config  ')} ${displayPath(state.cwd, project.configPath)}`);
   lines.push('');
 
   const targetRowsBudget = Math.max(1, state.height - lines.length - 4);
@@ -253,37 +260,37 @@ function renderDashboard(state, st, g) {
   const range = targets.length > targetRowsBudget
     ? ` ${st.dim(`(${windowStart + 1}${g.bullet}${windowStart + visibleTargets.length} of ${targets.length})`)}`
     : '';
-  lines.push(`  ${st.bold('Targets')}${range}   ${st.dim(`${g.up}${g.down} move ${g.bullet} space toggle ${g.bullet} ${g.left}${g.right} formats`)}`);
+  lines.push(`  ${st.bold('TARGETS')}${range}   ${st.dim(`${g.up}${g.down} move ${g.bullet} space toggle ${g.bullet} ${g.left}${g.right} formats`)}`);
 
   visibleTargets.forEach((target, offset) => {
     const index = windowStart + offset;
     const active = index === state.cursor;
-    const cursor = active ? st.cyan(g.cursor) : ' ';
-    const box = !target.supported ? st.dim('[-]') : target.selected ? st.green('[x]') : st.dim('[ ]');
+    const cursor = active ? st.brand(g.cursor) : ' ';
+    const box = !target.supported ? st.dim('[-]') : target.selected ? st.bold('[x]') : st.dim('[ ]');
     const label = padRight(target.label, 9);
     const formats = padRight(formatsOf(target).join(', '), 18);
     let detail;
-    if (!target.supported) detail = st.yellow(`unavailable ${g.bullet} ${shortReason(target.reason)}`);
-    else if (target.selected) detail = st.dim(state.dryRun ? 'selected (dry run)' : 'selected');
-    else detail = st.dim('not selected');
+    if (!target.supported) detail = st.dim(`[ unavailable ${g.bullet} ${shortReason(target.reason)} ]`);
+    else if (target.selected) detail = st.brand(state.dryRun ? ' selected (dry run) ' : ' selected ');
+    else detail = st.dim('[ not selected ]');
     const styledLabel = !target.supported ? st.dim(label) : active ? st.bold(label) : label;
-    const styledFormats = !target.supported ? st.dim(formats) : active ? st.cyan(formats) : formats;
+    const styledFormats = !target.supported ? st.dim(formats) : active ? st.underline(formats) : formats;
     lines.push(`  ${cursor} ${box} ${styledLabel} ${styledFormats} ${detail}`);
   });
 
   lines.push('');
   const chosen = selectedTargets(state).length;
   const buildable = buildableTargetCount(state);
-  const selectedText = chosen === 0 ? st.yellow(`${chosen} of ${buildable}`) : `${chosen} of ${buildable}`;
+  const selectedText = chosen === 0 ? st.underline(`${chosen} of ${buildable}`) : `${chosen} of ${buildable}`;
   lines.push(
-    `  ${st.dim('Selected')} ${selectedText} ${st.dim('buildable')}  ${st.dim(g.bullet)}  ${st.dim('Dry run')} ${state.dryRun ? st.yellow('on') : 'off'}  ${st.dim(g.bullet)}  ${st.dim('Auto-setup')} ${state.autoSetup ? st.green('on') : st.yellow('off')}`,
+    `  ${st.dim('Selected')} ${selectedText} ${st.dim('buildable')}  ${st.dim(g.bullet)}  ${st.dim('Dry run')} ${state.dryRun ? st.brand('on') : 'off'}  ${st.dim(g.bullet)}  ${st.dim('Auto-setup')} ${state.autoSetup ? st.brand('on') : st.underline('off')}`,
   );
   if (state.dryRun) {
-    lines.push(`  ${st.yellow('Dry run is on')} ${st.dim('— builds only show the plan and tool status; nothing is built or installed.')}`);
+    lines.push(`  ${st.bold('Dry run is on')} ${st.dim('— builds only show the plan and tool status; nothing is built or installed.')}`);
   }
 
   const footer = footerBar(state, st, g, [
-    `  ${hot(st, 'b')} Build   ${hot(st, 'd')} Doctor   ${hot(st, 's')} Setup   ${hot(st, 'x')} Clean   ${hot(st, '?')} Help   ${hot(st, 'q')} Quit`,
+    `  ${st.brand('b Build')}   ${hot(st, 'd')} Doctor   ${hot(st, 's')} Setup   ${hot(st, 'x')} Clean   ${hot(st, '?')} Help   ${hot(st, 'q')} Quit`,
     `  ${st.dim('space/enter')} Toggle  ${st.dim(g.bullet)}  ${st.dim(`${g.left}/${g.right}`)} Formats  ${st.dim(g.bullet)}  ${st.dim('a')} All/none  ${st.dim(g.bullet)}  ${st.dim('t')} Dry run  ${st.dim(g.bullet)}  ${st.dim('u')} Auto-setup  ${st.dim(g.bullet)}  ${st.dim('r')} Reload  ${st.dim(g.bullet)}  ${st.dim('n')} New`,
   ]);
   return compose(lines, footer, state, st, g);
@@ -297,13 +304,13 @@ function buildTargetRow(target, state, st, g) {
       const frames = SPINNER[state.ascii ? 'ascii' : 'unicode'];
       const elapsed = target.startedAt ? state.now - target.startedAt : 0;
       const time = elapsed > 0 ? st.dim(` ${formatDuration(elapsed)}`) : '';
-      return [`  ${st.cyan(frames[state.tick % frames.length])} ${st.bold(padRight(target.label, 9))} ${st.cyan(padRight(formats, 14))} ${st.cyan('building…')}${time}`];
+      return [`  ${st.brand(frames[state.tick % frames.length])} ${st.bold(padRight(target.label, 9))} ${st.brand(padRight(formats, 14))} ${st.bold('building…')}${time}`];
     }
     case 'built': {
       const total = target.artifacts.reduce((sum, artifact) => sum + (artifact.size || 0), 0);
       const count = `${target.artifacts.length} artifact${target.artifacts.length === 1 ? '' : 's'}`;
       const meta = [count, total > 0 ? formatBytes(total) : null, target.durationMs != null ? formatDuration(target.durationMs) : null].filter(Boolean).join(` ${g.bullet} `);
-      const rows = [`  ${icon(g.ok, 'green')} ${st.bold(padRight(target.label, 9))} ${padRight(formats, 14)} ${st.green('built')} ${st.dim(`${g.bullet} ${meta}`)}`];
+      const rows = [`  ${icon(g.ok, 'green')} ${st.bold(padRight(target.label, 9))} ${padRight(formats, 14)} ${st.brand('built')} ${st.dim(`${g.bullet} ${meta}`)}`];
       for (const artifact of target.artifacts) {
         rows.push(`      ${st.dim(`${g.bullet} ${artifact.name} (${formatBytes(artifact.size || 0)})`)}`);
       }
@@ -319,7 +326,7 @@ function buildTargetRow(target, state, st, g) {
           ? `all ${tools.length} tools ready`
           : `${ready}/${tools.length} tools ready ${g.bullet} ${missing} would be installed`;
       const outputs = target.outputs && target.outputs.length > 0 ? ` ${g.bullet} outputs: ${target.outputs.join(', ')}` : '';
-      return [`  ${icon(g.dot, 'cyan')} ${st.bold(padRight(target.label, 9))} ${padRight(formats, 14)} ${st.cyan('plan ready')} ${st.dim(`${g.bullet} ${toolText}${outputs}`)}`];
+      return [`  ${icon(g.dot, 'cyan')} ${st.bold(padRight(target.label, 9))} ${padRight(formats, 14)} ${st.brand('plan ready')} ${st.dim(`${g.bullet} ${toolText}${outputs}`)}`];
     }
     case 'failed': {
       const rows = [`  ${icon(g.fail, 'red')} ${st.bold(padRight(target.label, 9))} ${padRight(formats, 14)} ${st.red('failed')}${target.durationMs != null ? st.dim(` ${g.bullet} ${formatDuration(target.durationMs)}`) : ''}`];
@@ -359,12 +366,12 @@ function renderRunning(state, st, g) {
   const running = run.status === 'running';
   const elapsed = Math.max(0, state.now - run.startedAt);
   const status = running
-    ? st.cyan(`${spinner} running`)
+    ? st.brand(`${spinner} running`)
     : run.status === 'done'
-      ? st.green(`${g.ok} done`)
+      ? st.brand(`${g.ok} done`)
       : st.red(`${g.fail} failed`);
   const title = running && run.kind === 'build' && run.stage
-    ? `${st.bold(run.title)} ${st.dim(g.bullet)} ${st.cyan(run.stage)}`
+    ? `${st.bold(run.title)} ${st.dim(g.bullet)} ${st.brand(run.stage)}`
     : st.bold(run.title);
   const lines = header(state, st, g, title, `${st.dim(formatDuration(elapsed))} ${g.bullet} ${status}`);
   lines.push('');
@@ -383,7 +390,7 @@ function renderRunning(state, st, g) {
     } else if (run.status === 'done' && run.summary) {
       lines.push('');
       if (run.summary.dryRun) {
-        lines.push(`  ${st.yellow('Dry run')} ${st.dim('— no files were built and no tools were installed.')}`);
+        lines.push(`  ${st.brand('Dry run')} ${st.dim('— no files were built and no tools were installed.')}`);
       } else {
         const built = run.summary.targets.filter((entry) => entry.status === 'built').length;
         const failed = run.summary.targets.filter((entry) => entry.status === 'failed').length;
@@ -391,12 +398,12 @@ function renderRunning(state, st, g) {
         const parts = [`${built} built`];
         if (failed) parts.push(`${failed} failed`);
         if (skipped) parts.push(`${skipped} skipped`);
-        lines.push(`  ${st.green(`${g.ok} ${parts.join(` ${g.bullet} `)}`)} ${st.dim(`${g.bullet} ${formatDuration(run.summary.durationMs)} ${g.bullet} ${displayPath(state.cwd, run.summary.outputDir)}`)}`);
+        lines.push(`  ${st.brand(`${g.ok} ${parts.join(` ${g.bullet} `)}`)} ${st.dim(`${g.bullet} ${formatDuration(run.summary.durationMs)} ${g.bullet} ${displayPath(state.cwd, run.summary.outputDir)}`)}`);
       }
     }
   } else {
     if (run.result?.message) {
-      lines.push(`  ${run.result.ok ? st.green(`${g.ok} ${run.result.message}`) : st.yellow(`${g.warn} ${run.result.message}`)}`);
+      lines.push(`  ${run.result.ok ? st.brand(`${g.ok} ${run.result.message}`) : st.underline(`${g.warn} ${run.result.message}`)}`);
     }
     if (run.error) {
       for (const line of wrapPlain(run.error.message || 'Something went wrong.', Math.max(20, state.width - 6))) {
@@ -408,7 +415,7 @@ function renderRunning(state, st, g) {
     }
     if (run.status === 'running' && lines.length > 2) {
       // Keep a single live status line above the logs for non-build actions.
-      lines.splice(2, 0, `  ${st.cyan(`${spinner} Working…`)}`);
+      lines.splice(2, 0, `  ${st.brand(`${spinner} Working…`)}`);
     }
   }
 
@@ -417,7 +424,7 @@ function renderRunning(state, st, g) {
         `  ${hot(st, `${g.up}${g.down}`)} Scroll logs   ${hot(st, 'PgUp/PgDn')} Page   ${hot(st, 'End')} Follow   ${hot(st, 'Ctrl+C')} Quit TUI`,
       ])
     : footerBar(state, st, g, [
-        `  ${hot(st, `${g.up}${g.down}`)} Scroll logs   ${hot(st, 'PgUp/PgDn')} Page   ${hot(st, 'End')} Follow   ${st.dim(g.bullet)}   ${hot(st, 'Enter/Esc')} Back to dashboard   ${st.dim(g.bullet)}   ${hot(st, 'q')} Quit`,
+        `  ${hot(st, `${g.up}${g.down}`)} Scroll logs   ${hot(st, 'PgUp/PgDn')} Page   ${hot(st, 'End')} Follow   ${st.dim(g.bullet)}   ${st.brand('Enter/Esc Back to dashboard')}   ${st.dim(g.bullet)}   ${hot(st, 'q')} Quit`,
       ]);
 
   // Logs panel: fill whatever vertical space remains above the footer.
@@ -448,7 +455,7 @@ function renderConfirm(state, st, g) {
   lines.push('');
   for (const line of wrapPlain(confirm.text || '', Math.max(20, state.width - 6))) lines.push(`  ${line}`);
   const footer = footerBar(state, st, g, [
-    `  ${hot(st, 'y')} / ${hot(st, 'Enter')} Yes, clean   ${st.dim(g.bullet)}   ${hot(st, 'n')} / ${hot(st, 'Esc')} No, go back`,
+    `  ${st.brand('y / Enter Yes, clean')}   ${st.dim(g.bullet)}   ${hot(st, 'n')} / ${hot(st, 'Esc')} No, go back`,
   ]);
   return compose(lines, footer, state, st, g);
 }
@@ -462,11 +469,11 @@ function renderWizard(state, st, g) {
   WIZARD_FIELDS.forEach((field, index) => {
     const active = index === wizard.field;
     const value = String(wizard.values[field.key] ?? '');
-    const cursor = active ? st.cyan(g.cursor) : ' ';
+    const cursor = active ? st.brand(g.cursor) : ' ';
     const label = padRight(field.label, 13);
     const shown = value.length > 0 ? value : st.dim('(empty)');
-    const input = active ? `${shown}${st.cyan(g.inputCursor)}` : shown;
-    lines.push(`  ${cursor} ${active ? st.bold(label) : st.dim(label)} ${input}`);
+    const input = active ? `${shown}${st.brand(g.inputCursor)}` : shown;
+    lines.push(`  ${cursor} ${active ? st.brand(label) : st.dim(label)} ${input}`);
   });
   lines.push('');
   lines.push(`  ${st.dim('Enter a hosted URL (https://…). For a local build, edit web.dist in the config later.')}`);
@@ -476,16 +483,16 @@ function renderWizard(state, st, g) {
     if (wizard.hint) lines.push(`  ${st.dim(wizard.hint)}`);
   }
   const footer = footerBar(state, st, g, [
-    `  ${hot(st, 'Tab')} / ${hot(st, `${g.up}${g.down}`)} Field   ${hot(st, 'Enter')} Create project   ${hot(st, 'Esc')} Cancel   ${st.dim(g.bullet)}   ${hot(st, 'Ctrl+C')} Quit`,
+    `  ${hot(st, 'Tab')} / ${hot(st, `${g.up}${g.down}`)} Field   ${st.brand('Enter Create project')}   ${hot(st, 'Esc')} Cancel   ${st.dim(g.bullet)}   ${hot(st, 'Ctrl+C')} Quit`,
   ]);
   return compose(lines, footer, state, st, g);
 }
 
 function renderHelp(state, st, g) {
-  const row = (key1, desc1, key2, desc2) => `    ${padRight(key1, 15)}${padRight(desc1, 21)}${padRight(key2, 11)}${desc2}`;
+  const row = (key1, desc1, key2, desc2) => `    ${padRight(hot(st, key1), 15)}${padRight(desc1, 21)}${padRight(hot(st, key2), 11)}${desc2}`;
   const lines = header(state, st, g, st.bold('Help'), st.dim(`${hostLabel(state.host)} ${g.bullet} v${state.version || VERSION}`));
   lines.push('');
-  lines.push(`  ${st.bold('Dashboard')}`);
+  lines.push(`  ${st.bold('DASHBOARD')}`);
   lines.push(row(`${g.up}${g.down} / j k`, 'Move target', 'a', 'Select all / none'));
   lines.push(row('Space / Enter', 'Toggle target', 't', 'Toggle dry run'));
   lines.push(row(`${g.left}${g.right} / h l`, 'Cycle formats', 'u', 'Toggle auto-setup'));
@@ -494,15 +501,16 @@ function renderHelp(state, st, g) {
   lines.push(row('s', 'Setup toolchains', 'n', 'New project (no config)'));
   lines.push(row('?', 'Help', 'q', 'Quit'));
   lines.push('');
-  lines.push(`  ${st.bold('Run screen')}`);
+  lines.push(`  ${st.bold('RUN SCREEN')}`);
   lines.push(row(`${g.up}${g.down} / PgUp PgDn`, 'Scroll logs', 'End', 'Follow logs'));
   lines.push(row('Enter / Esc', 'Back when done', 'Ctrl+C', 'Quit immediately'));
   lines.push('');
-  lines.push(`  ${st.bold('Tips')}`);
+  lines.push(`  ${st.bold('TIPS')}`);
   lines.push(`    ${st.dim(`${g.left}/${g.right} cycles formats: apk ${g.right} aab ${g.right} apk+aab, exe ${g.right} msi ${g.right} exe+msi.`)}`);
   lines.push(`    ${st.dim('Dry run shows what would be built and which tools are missing.')}`);
   lines.push(`    ${st.dim('Auto-setup installs missing tools into ~/.wonderwrap/toolchains.')}`);
   lines.push(`    ${st.dim('Nothing is uploaded; all output stays on this machine.')}`);
+  lines.push(`    ${st.dim('A TheWonderlandStudio project')} ${st.dim(g.bullet)} ${st.underline('thewonderlandstudio.pages.dev')}`);
   const footer = footerBar(state, st, g, [
     `  ${hot(st, 'Esc')} / ${hot(st, '?')} / ${hot(st, 'Enter')} Close help`,
   ]);
