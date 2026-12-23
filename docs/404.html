@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — WonderWrap</title>
+  <meta name="description" content="Page not found on the WonderWrap site." />
+  <meta name="theme-color" content="#000000" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='30' fill='white' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/wonderwrap/style.css" />
+  <script src="/wonderwrap/app.js" defer></script>
+  <style>
+    body.not-found .bg-video { filter: grayscale(1) brightness(0.68) contrast(1.04); }
+    body.not-found .hero { width: min(560px, calc(100% - 48px)); }
+    body.not-found .center-title { font-size: clamp(96px, 22vw, 320px); letter-spacing: -0.04em; }
+    @media (max-width: 480px) {
+      body.not-found .center-title { font-size: 31vw; }
+      body.not-found .hero { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 18px; }
+    }
+  </style>
+</head>
+<body class="not-found">
+  <div class="background" id="bg">
+    <div class="bg-video-wrap" aria-hidden="true">
+      <video class="bg-video" src="https://files.catbox.moe/m9jide.mp4" autoplay muted loop playsinline preload="auto"></video>
+    </div>
+    <div class="bg-shade" aria-hidden="true"></div>
+
+    <p class="center-title" aria-hidden="true">404</p>
+
+    <a class="card" href="https://thewonderlandstudio.github.io/wonderwrap/">WonderWrap</a>
+
+    <nav class="nav-card" aria-label="Primary">
+      <div class="nav-links">
+        <a href="https://thewonderlandstudio.github.io/wonderwrap/">Home</a>
+        <a href="https://thewonderlandstudio.github.io/wonderwrap/docs.html">Docs</a>
+        <a href="https://thewonderlandstudio.github.io/wonderwrap/demo.html">Demo</a>
+      </div>
+      <button class="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu-panel">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+
+    <div class="menu-panel" id="menu-panel">
+      <a href="https://thewonderlandstudio.github.io/wonderwrap/">Home</a>
+      <a href="https://thewonderlandstudio.github.io/wonderwrap/docs.html">Docs</a>
+      <a href="https://thewonderlandstudio.github.io/wonderwrap/demo.html">Demo</a>
+      <div class="menu-sep" aria-hidden="true"></div>
+      <a href="https://thewonderlandstudio.pages.dev/" target="_blank" rel="noopener">The Wonderland Studio</a>
+    </div>
+
+    <a class="side-tab" href="https://thewonderlandstudio.github.io/wonderwrap/demo.html">Demo</a>
+
+    <div class="social-tabs" aria-label="Links">
+      <a class="social-tab" href="https://github.com/TheWonderlandStudio/wonderwrap" target="_blank" rel="noopener">GitHub</a>
+      <a class="social-tab" href="https://www.npmjs.com/package/wonderwrap" target="_blank" rel="noopener">npm</a>
+      <a class="social-tab" href="https://thewonderlandstudio.pages.dev/" target="_blank" rel="noopener">Studio</a>
+    </div>
+
+    <section class="hero" aria-labelledby="nf-title">
+      <p class="hero-kicker">Not found</p>
+      <h1 class="hero-title-sm" id="nf-title">This page was not wrapped.</h1>
+      <p class="hero-sub">The page you asked for does not exist on the WonderWrap site. Head back home, read the docs, or preview a web app in the browser demo.</p>
+      <div class="hero-cta">
+        <a class="btn-primary" href="https://thewonderlandstudio.github.io/wonderwrap/">Back to home</a>
+        <a class="btn-ghost" href="https://thewonderlandstudio.github.io/wonderwrap/docs.html">Read docs</a>
+        <a class="btn-ghost" href="https://thewonderlandstudio.github.io/wonderwrap/demo.html">Try the demo</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
