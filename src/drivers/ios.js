@@ -297,6 +297,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate {
         }
 
         webView = WKWebView(frame: .zero, configuration: configuration)
+        // Google blocks sign-in inside embedded WebViews; a desktop Safari user
+        // agent removes the WebView marker so membership sign-in works.
+        webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
         webView.navigationDelegate = self
         webView.allowsBackForwardNavigationGestures = true
         webView.translatesAutoresizingMaskIntoConstraints = false

@@ -74,6 +74,9 @@ export function createTauriConfig(config, target, formats) {
     center: true,
     backgroundColor: config.theme.background,
     url: remote ? config.web.url : 'index.html',
+    // Google blocks sign-in inside embedded WebViews; a desktop user agent removes
+    // the WebView marker so membership sign-in works in the wrapped app.
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
   };
 
   const bundle = {

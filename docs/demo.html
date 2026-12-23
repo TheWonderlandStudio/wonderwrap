@@ -142,6 +142,11 @@
                 <input id="repo-url" name="repo" type="text" inputmode="url" placeholder="https://github.com/user/repo" autocomplete="off" spellcheck="false" />
                 <button class="mini-btn" id="repo-submit" type="submit">Load repo</button>
               </form>
+              <div class="repo-root-row" id="repo-root-row" hidden>
+                <label for="repo-root">Root folder</label>
+                <select id="repo-root" aria-label="Repository root folder"></select>
+                <span class="pane-note">Pick the folder that contains index.html.</span>
+              </div>
               <button class="mini-btn" id="repo-example" type="button">Try mdn/beginner-html-site-styled</button>
               <span class="pane-note">Public repos only. Add /tree/branch/folder to preview a subfolder.</span>
             </div>

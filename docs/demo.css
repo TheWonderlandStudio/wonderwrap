@@ -484,6 +484,31 @@
 .repo-form input::placeholder { color: rgba(255, 255, 255, 0.36); }
 .repo-form input:focus { outline: none; border-color: var(--white); }
 
+.repo-root-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.repo-root-row label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+}
+.repo-root-row select {
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 7px 9px;
+  min-width: 160px;
+}
+
 .demo-error {
   flex: none;
   margin: 8px 12px 0;

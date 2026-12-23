@@ -511,6 +511,9 @@ public class MainActivity extends Activity {
 
     WebSettings settings = webView.getSettings();
     settings.setJavaScriptEnabled(true);
+    // Google blocks sign-in inside embedded WebViews. A desktop Chrome user agent
+    // removes the WebView marker so membership sign-in works in the wrapped app.
+    settings.setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
     settings.setDomStorageEnabled(true);
     settings.setDatabaseEnabled(true);
     settings.setAllowContentAccess(true);

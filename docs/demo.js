@@ -125,10 +125,12 @@
   var repoForm = $('#repo-form');
   var repoSubmit = $('#repo-submit');
   var repoInput = $('#repo-url');
+  var repoRootRow = $('#repo-root-row');
+  var repoRootSelect = $('#repo-root');
 
   if (!preview || !frameWrap) return;
 
-  var state = { html: '', files: null, slug: 'sample' };
+  var state = { html: '', files: null, slug: 'sample', repoInfo: null, repoFullList: null };
 
   /* ---------- small UI helpers ---------- */
 
@@ -865,18 +867,61 @@
         });
       }
 
-      var list = null;
+      var fullList = null;
       var branchUsed = null;
-      for (var i = 0; i < candidates.length && !list; i++) {
+      for (var i = 0; i < candidates.length && !fullList; i++) {
         setLoading(true, 'Listing files on ' + candidates[i] + '…');
-        var found = await fetchRepoFileList(parsed.owner, parsed.repo, candidates[i], parsed.subpath);
+        var found = await fetchRepoFileList(parsed.owner, parsed.repo, candidates[i], '');
         if (found && found.some(function (f) { return /\.html?$/i.test(f.name); })) {
-          list = found;
+          fullList = found;
           branchUsed = candidates[i];
         }
       }
+      if (!fullList) {
+        throw new Error('No previewable HTML found in ' + parsed.owner + '/' + parsed.repo + '. Add an index.html or point to a folder with /tree/<branch>/<folder>.');
+      }
+      var list = fullList;
+      if (parsed.subpath) {
+        list = fullList.filter(function (file) {
+          return file.name === parsed.subpath || file.name.indexOf(parsed.subpath + '/') === 0;
+        });
+        if (!list.some(function (f) { return /\.html?$/i.test(f.name); })) list = fullList;
+      }
       if (!list) {
         throw new Error('No previewable HTML found in ' + parsed.owner + '/' + parsed.repo + '. Add an index.html or point to a folder with /tree/<branch>/<folder>.');
+      }
+
+      state.repoInfo = { owner: parsed.owner, repo: parsed.repo, branch: branchUsed, subpath: parsed.subpath || '' };
+      state.repoFullList = fullList;
+
+      // Populate the root-folder selector from the repository's top-level folders.
+      if (repoRootSelect) {
+        var folderSet = Object.create(null);
+        var folderList = [];
+        fullList.forEach(function (file) {
+          var slash = file.name.indexOf('/');
+          if (slash === -1) return;
+          var first = file.name.slice(0, slash);
+          if (!folderSet[first]) { folderSet[first] = true; folderList.push(first); }
+        });
+        folderList.sort();
+        repoRootSelect.innerHTML = '';
+        var rootOption = document.createElement('option');
+        rootOption.value = '';
+        rootOption.textContent = '(repo root)';
+        if (!(parsed.subpath || '').split('/')[0] || folderList.indexOf((parsed.subpath || '').split('/')[0]) === -1) {
+          // keep root selected when current subpath is not a top-level folder
+        }
+        if (!parsed.subpath) rootOption.selected = true;
+        repoRootSelect.appendChild(rootOption);
+        folderList.forEach(function (folder) {
+          var option = document.createElement('option');
+          option.value = folder;
+          option.textContent = folder + '/';
+          if ((parsed.subpath || '').split('/')[0] === folder) option.selected = true;
+          repoRootSelect.appendChild(option);
+        });
+        if (repoRootRow) repoRootRow.hidden = folderList.length === 0;
       }
 
       var entryPath = null;
@@ -968,6 +1013,17 @@
     repoExample.addEventListener('click', function () {
       if (repoInput) repoInput.value = 'https://github.com/mdn/beginner-html-site-styled';
       loadRepo(repoInput ? repoInput.value : '');
+    });
+  }
+  if (repoRootSelect) {
+    repoRootSelect.addEventListener('change', function () {
+      if (!state.repoInfo) return;
+      var folder = repoRootSelect.value;
+      var url = 'https://github.com/' + state.repoInfo.owner + '/' + state.repoInfo.repo;
+      if (state.repoInfo.branch) url += '/tree/' + state.repoInfo.branch;
+      if (folder) url += '/' + folder;
+      if (repoInput) repoInput.value = url;
+      loadRepo(url);
     });
   }
 
