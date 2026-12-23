@@ -401,3 +401,151 @@ test('build accepts an output directory override and validates unknown targets',
 
   await assert.rejects(() => build(baseOptions(dir, registry, { targets: ['blackberry'] })), (error) => error instanceof UsageError);
 });
+
+test('targetFormats overrides formats per target and rejects bad shapes', async (t) => {
+  const dir = await makeProject(t);
+  const { registry, calls } = makeRegistry();
+  const summary = await build(
+    baseOptions(dir, registry, {
+      targets: ['android', 'windows'],
+      targetFormats: { android: ['aab'], win: 'exe,msi' },
+    }),
+  );
+  assert.equal(summary.ok, true);
+  assert.deepEqual(calls.map((call) => [call.target, call.formats]), [
+    ['android', ['aab']],
+    ['windows', ['exe', 'msi']],
+  ]);
+  assert.deepEqual(summary.targets.map((entry) => entry.formats), [['aab'], ['exe', 'msi']]);
+  assert.deepEqual(summary.artifacts.map((artifact) => artifact.name), ['demo-app-1.0.0.aab', 'demo-app-1.0.0.exe', 'demo-app-1.0.0.msi']);
+
+  // targetFormats wins over the single-target "formats" option for that target.
+  const single = makeRegistry();
+  await build(baseOptions(dir, single.registry, { targets: ['android'], formats: ['apk'], targetFormats: { android: ['apk', 'aab'] } }));
+  assert.deepEqual(single.calls[0].formats, ['apk', 'aab']);
+
+  // Targets missing from targetFormats keep their configured formats.
+  const partial = makeRegistry();
+  await build(baseOptions(dir, partial.registry, { targets: ['android', 'windows'], targetFormats: { android: ['apk', 'aab'] } }));
+  assert.deepEqual(partial.calls.map((call) => call.formats), [['apk', 'aab'], ['exe']]);
+
+  const invalid = [
+    [[], /"targetFormats" must be an object/],
+    ['android', /"targetFormats" must be an object/],
+    [{ all: ['apk'] }, /must map single targets/],
+    [{ 'android,ios': ['apk'] }, /must map single targets/],
+    [{ blackberry: ['apk'] }, /Unknown target "blackberry"/],
+    [{ android: [] }, /must be a non-empty array/],
+    [{ android: ['zip'] }, /contains unsupported format "zip" for android/],
+  ];
+  for (const [targetFormats, pattern] of invalid) {
+    const guard = makeRegistry();
+    await assert.rejects(
+      () => build(baseOptions(dir, guard.registry, { targets: ['android'], targetFormats })),
+      (error) => pattern.test(error.message),
+      `targetFormats=${JSON.stringify(targetFormats)}`,
+    );
+    assert.equal(guard.calls.length, 0, 'validation fails before any driver runs');
+  }
+});
+
+test('onProgress reports build lifecycle events and ignores listener failures', async (t) => {
+  const dir = await makeProject(t);
+  const { registry } = makeRegistry({
+    support: { ios: () => ({ supported: false, reason: 'iOS needs macOS.' }) },
+    fail: ['windows'],
+  });
+  const events = [];
+  let failureError;
+  await assert.rejects(
+    () =>
+      build(
+        baseOptions(dir, registry, {
+          targets: ['android', 'windows', 'ios'],
+          onProgress: (event) => events.push(event),
+        }),
+      ),
+    (failure) => {
+      failureError = failure;
+      return failure instanceof BuildError && /Build failed for: windows/.test(failure.message);
+    },
+  );
+  assert.ok(failureError.summary);
+
+  assert.deepEqual(events.map((event) => event.type), [
+    'start',
+    'phase',
+    'target-start',
+    'target-done',
+    'target-start',
+    'target-failed',
+    'target-skipped',
+    'done',
+  ]);
+  const [start, phase, androidStart, androidDone, windowsStart, windowsFailed, iosSkipped, done] = events;
+  assert.equal(start.dryRun, false);
+  assert.equal(start.configPath, path.join(dir, 'wonderwrap.config.mjs'));
+  assert.equal(start.outputDir, path.join(dir, 'wonderwrap-dist'));
+  assert.deepEqual(start.targets, [
+    { target: 'android', label: 'Android', formats: ['apk'], supported: true, reason: null },
+    { target: 'windows', label: 'Windows', formats: ['exe'], supported: true, reason: null },
+    { target: 'ios', label: 'Ios', formats: ['ipa'], supported: false, reason: 'iOS needs macOS.' },
+  ]);
+  assert.deepEqual(phase, { type: 'phase', phase: 'web', message: 'Using remote web app: https://example.com/' });
+  assert.deepEqual(androidStart, { type: 'target-start', target: 'android', label: 'Android', formats: ['apk'] });
+  assert.equal(androidDone.target, 'android');
+  assert.equal(androidDone.status, 'built');
+  assert.equal(androidDone.durationMs >= 0, true);
+  assert.deepEqual(androidDone.artifacts.map((artifact) => artifact.name), ['demo-app-1.0.0.apk']);
+  assert.deepEqual(windowsStart, { type: 'target-start', target: 'windows', label: 'Windows', formats: ['exe'] });
+  assert.equal(windowsFailed.target, 'windows');
+  assert.deepEqual(windowsFailed.formats, ['exe']);
+  assert.equal(windowsFailed.error.message, 'Windows exploded');
+  assert.equal(windowsFailed.error.code, 'BUILD_ERROR');
+  assert.equal(windowsFailed.error.hint, 'fix the build');
+  assert.equal(typeof windowsFailed.durationMs, 'number');
+  assert.deepEqual(iosSkipped, { type: 'target-skipped', target: 'ios', label: 'Ios', reason: 'iOS needs macOS.' });
+  assert.equal(done.ok, false);
+  assert.equal(done.dryRun, false);
+  assert.equal(done.summary.ok, false);
+  assert.equal(done.summary.failed[0].target, 'windows');
+
+  // Dry-run events describe the plan without invoking any driver.
+  const dry = makeRegistry({ support: { ios: () => ({ supported: false, reason: 'iOS needs macOS.' }) } });
+  const dryEvents = [];
+  const plan = await build(
+    baseOptions(dir, dry.registry, { targets: ['android', 'ios'], dryRun: true, onProgress: (event) => dryEvents.push(event) }),
+  );
+  assert.equal(dry.calls.length, 0);
+  assert.equal(plan.ok, true);
+  assert.deepEqual(dryEvents.map((event) => event.type), ['start', 'target-start', 'target-done', 'target-skipped', 'done']);
+  assert.equal(dryEvents[0].dryRun, true);
+  assert.equal(dryEvents[0].targets[1].supported, false);
+  assert.deepEqual(dryEvents[2], {
+    type: 'target-done',
+    target: 'android',
+    label: 'Android',
+    formats: ['apk'],
+    status: 'planned',
+    tools: [{ id: 'fake-tool', ok: false, version: null }],
+    outputs: ['apk'],
+    durationMs: 0,
+  });
+  assert.equal(dryEvents[3].reason, 'iOS needs macOS.');
+  assert.equal(dryEvents[4].ok, true);
+  assert.equal(dryEvents[4].dryRun, true);
+  assert.equal(dryEvents[4].summary, plan);
+
+  // A throwing progress callback never breaks a build.
+  const throwing = makeRegistry();
+  const ok = await build(
+    baseOptions(dir, throwing.registry, {
+      targets: ['android'],
+      onProgress: () => {
+        throw new Error('listener exploded');
+      },
+    }),
+  );
+  assert.equal(ok.ok, true);
+  assert.equal(ok.targets[0].status, 'built');
+});

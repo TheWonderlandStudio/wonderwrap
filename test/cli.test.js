@@ -94,6 +94,49 @@ test('CLI help and version output', async () => {
   assert.match(io.stderrText(), /Unknown command/);
 });
 
+test('CLI tui command: alias, help and the non-TTY guard', async () => {
+  const parsed = parseCommandArgs('tui', ['--no-color', '--cwd', 'somewhere', '--config', 'wonderwrap.config.mjs']);
+  assert.equal(parsed.flags.color, false);
+  assert.equal(parsed.flags.cwd, 'somewhere');
+  assert.equal(parsed.flags.config, 'wonderwrap.config.mjs');
+  assert.deepEqual(parsed.positionals, []);
+  assert.throws(() => parseCommandArgs('tui', ['--format', 'apk']), /Unknown option "--format"/);
+
+  let io = makeIo();
+  assert.equal(await runCli(['help', 'tui'], io), 0);
+  const help = io.stdoutText();
+  assert.match(help, /wonderwrap tui/);
+  assert.match(help, /Dashboard keys/);
+  assert.match(help, /Toggle the highlighted target/);
+  assert.match(help, /Run screen/);
+  assert.match(help, /Enter \/ Esc\s+Back to dashboard when finished/);
+  assert.match(help, /WONDERWRAP_ASCII=1/);
+
+  io = makeIo();
+  assert.equal(await runCli(['ui', '--help'], io), 0);
+  assert.equal(io.stdoutText(), help, 'the "ui" alias shows the same help');
+
+  io = makeIo();
+  assert.equal(await runCli(['help', 'ui'], io), 0);
+  assert.match(io.stdoutText(), /Dashboard keys/);
+
+  io = makeIo();
+  assert.equal(await runCli(['--help'], io), 0);
+  assert.match(io.stdoutText(), /wonderwrap tui/);
+  assert.match(io.stdoutText(), /tui\s+Interactive terminal UI/);
+
+  io = makeIo();
+  assert.equal(await runCli(['tui'], io), 2);
+  assert.equal(io.stdoutText(), '', 'nothing is printed to stdout when the TTY check fails');
+  assert.match(io.stderrText(), /needs a terminal/);
+  assert.match(io.stderrText(), /wonderwrap build/);
+  assert.match(io.stderrText(), /Run "wonderwrap --help" for usage/);
+
+  io = makeIo();
+  assert.equal(await runCli(['ui'], io), 2);
+  assert.match(io.stderrText(), /needs a terminal/);
+});
+
 test('CLI init + build --dry-run + clean flow', async (t) => {
   const dir = await tempDir(t);
   const io = makeIo();
