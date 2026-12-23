@@ -1081,6 +1081,7 @@
     var files = packageFiles();
     var base = appBaseName();
     var fileWord = files.length === 1 ? 'file' : 'files';
+    var builtOk = false;
     try {
       if (kind === 'apk') {
         termLine('dim', '> Adding ' + files.length + ' web ' + fileWord + ' to the Android template...');
@@ -1093,6 +1094,7 @@
         termLine('ok', 'Built ' + apkName + ' (' + formatBytes(apk.length) + ')');
         termLine('dim', '  Install it on Android 7.0 or newer. It is signed with the WonderWrap demo key.');
         termDownload(apk, apkName, 'application/vnd.android.package-archive');
+        builtOk = true;
       } else if (kind === 'exe') {
         termLine('dim', '> Packing the Windows launcher with ' + files.length + ' web ' + fileWord + '...');
         await wait(160);
@@ -1102,6 +1104,7 @@
         termLine('ok', 'Built ' + exeName + ' (' + formatBytes(exe.length) + ')');
         termLine('dim', '  Run it on Windows 10 or 11. It opens the site in an Edge app window.');
         termDownload(exe, exeName, 'application/vnd.microsoft.portable-executable');
+        builtOk = true;
       } else {
         termLine('dim', '> Zipping ' + files.length + ' web ' + fileWord + '...');
         await wait(120);
@@ -1109,26 +1112,54 @@
         var zipName = base + '-1.0.0-site.zip';
         termLine('ok', 'Built ' + zipName + ' (' + formatBytes(zip.length) + ')');
         termDownload(zip, zipName, 'application/zip');
+        builtOk = true;
       }
     } catch (error) {
       termLine('err', friendlyError(error));
     } finally {
       building = false;
       if (termRun) termRun.disabled = false;
+      if (builtOk) {
+        termLine('dim', '  Browser build done. Real CLI build on your computer: npm install --save-dev wonderwrap, then npx wonderwrap build android -f apk,aab');
+      }
       termGap();
     }
   }
 
+  function printCliSteps(globalInstall) {
+    termLine('dim', 'npm runs on your computer, not in this browser demo. Real install and build steps:');
+    termGap();
+    termLine('ok', globalInstall ? '  npm install --global wonderwrap' : '  npm install --save-dev wonderwrap');
+    termLine('', '  npx wonderwrap init                      # writes wonderwrap.config.mjs');
+    termLine('', '  npx wonderwrap doctor                    # check installed toolchains');
+    termLine('', '  npx wonderwrap build android -f apk,aab  # signed APK + AAB');
+    termLine('', '  npx wonderwrap build windows -f exe,msi  # Windows installer + MSI');
+    termLine('', '  npx wonderwrap build all --yes           # every target this host can build');
+    termGap();
+    termLine('dim', 'Real artifacts land in wonderwrap-dist/, for example my-app-1.0.0.apk and my-app-1.0.0-setup.exe.');
+    termLine('dim', 'The first build downloads any missing toolchain (JDK, Android SDK, Gradle, Rust, Tauri CLI).');
+  }
+
   function printHelp() {
     termLine('', 'WonderWrap demo terminal');
-    termLine('dim', 'Builds run on your device only. Nothing is uploaded.');
+    termLine('dim', 'In-browser builds run on your device only. Nothing is uploaded.');
     termGap();
-    termLine('', '  wonderwrap build apk      Build an installable Android APK');
-    termLine('', '  wonderwrap build exe      Build a portable Windows EXE');
+    termLine('', 'Browser demo:');
+    termLine('', '  wonderwrap build apk      Build an installable Android APK here');
+    termLine('', '  wonderwrap build exe      Build a portable Windows EXE here');
     termLine('', '  wonderwrap build zip      Download the website as a ZIP');
     termLine('', '  wonderwrap build all      Build APK, EXE and ZIP');
     termLine('', '  help                      Show this list');
     termLine('', '  clear                     Clear the terminal');
+    termGap();
+    termLine('', 'Real CLI on your computer:');
+    termLine('', '  npm install wonderwrap              Install the published package');
+    termLine('', '  npx wonderwrap init                 Create wonderwrap.config.mjs');
+    termLine('', '  npx wonderwrap doctor               Check toolchains');
+    termLine('', '  npx wonderwrap build android -f apk,aab');
+    termLine('', '  npx wonderwrap build windows -f exe,msi');
+    termLine('', '  npx wonderwrap build all --yes      Build every target this host supports');
+    termLine('', '  npx wonderwrap tui                  Full-screen terminal dashboard');
     termGap();
     termLine('dim', 'The browser demo builds APK, EXE and ZIP. For AAB, MSI, IPA, DMG, AppImage, DEB and RPM, run the WonderWrap CLI in your project.');
   }
@@ -1136,6 +1167,7 @@
   function parseCommand(raw) {
     var tokens = String(raw || '').trim().split(/\s+/);
     if (tokens[0] === '$') tokens.shift();
+    if (tokens[0] === 'npm') return { verb: 'npm', rest: tokens.slice(1) };
     if (tokens[0] === 'npx') tokens.shift();
     if (tokens[0] === 'wonderwrap') tokens.shift();
     if (tokens[0] === 'build' || tokens[0] === 'init' || tokens[0] === 'doctor' || tokens[0] === 'setup' || tokens[0] === 'clean' || tokens[0] === 'tui' || tokens[0] === 'ui' || tokens[0] === 'help' || tokens[0] === 'clear') {
@@ -1193,17 +1225,33 @@
       if (termOut) termOut.textContent = '';
       return;
     }
+    if (verb === 'npm') {
+      var sub = (parsed.rest[0] || '').toLowerCase();
+      if (sub === 'install' || sub === 'i' || sub === 'add' || sub === '') {
+        var globalInstall = parsed.rest.indexOf('-g') !== -1 || parsed.rest.indexOf('--global') !== -1;
+        printCliSteps(globalInstall);
+      } else {
+        termLine('dim', 'This browser demo does not run npm. Use npm in your project folder on your computer.');
+        termLine('', 'Start with: npm install --save-dev wonderwrap');
+      }
+      termGap();
+      return;
+    }
     if (verb === 'init') {
       termLine('dim', 'This browser demo does not write files on your computer.');
-      termLine('', 'To create a real config, run this in your project folder:');
-      termLine('ok', '  npx wonderwrap init');
-      termLine('dim', 'It asks for the app name, package ID, version and web source.');
+      termLine('', 'To create a real config, run these in your project folder:');
+      termLine('ok', '  npm install --save-dev wonderwrap');
+      termLine('', '  npx wonderwrap init');
+      termLine('dim', 'It asks for the app name, package ID, version and web source, then writes wonderwrap.config.mjs.');
+      termLine('dim', 'Next: npx wonderwrap build android -f apk,aab (output goes to wonderwrap-dist/).');
       termGap();
       return;
     }
     if (CLI_ONLY[verb]) {
       termLine('dim', 'This command needs the full CLI. In this browser demo only the build commands run.');
-      termLine('', 'Run "npx wonderwrap ' + verb + '" in your project to ' + CLI_ONLY[verb] + '.');
+      termLine('', 'On your computer, run:');
+      termLine('ok', '  npm install --save-dev wonderwrap');
+      termLine('', '  npx wonderwrap ' + verb + '   # ' + CLI_ONLY[verb]);
       termGap();
       return;
     }
@@ -1265,6 +1313,7 @@
     if (!termOut) return;
     termLine('dim', 'WonderWrap demo terminal · v0.1.0');
     termLine('dim', 'Build a real APK, EXE or ZIP from the preview on the right.');
+    termLine('dim', 'Real CLI on your computer: npm install wonderwrap · npx wonderwrap init · npx wonderwrap build apk');
     termLine('');
     if (buildApi && typeof buildApi.initWasm === 'function') {
       try {
