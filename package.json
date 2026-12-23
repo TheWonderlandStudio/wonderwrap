@@ -17,7 +17,9 @@
     "appimage",
     "deb",
     "rpm",
-    "cli"
+    "cli",
+    "tui",
+    "terminal"
   ],
   "homepage": "https://github.com/TheWonderlandStudio/wonderwrap#readme",
   "bugs": {

@@ -8,6 +8,7 @@ WonderWrap is an open-source CLI by [TheWonderlandStudio](https://github.com/The
 npx wonderwrap init        # answer a few questions
 npx wonderwrap build       # builds the desktop app for your current OS
 npx wonderwrap build all   # builds every platform this machine can build
+npx wonderwrap tui         # or drive everything from an interactive terminal dashboard
 ```
 
 | Target  | Formats                    | Runs on                                  |
@@ -30,6 +31,7 @@ npx wonderwrap build all   # builds every platform this machine can build
 - **Zero-config toolchains.** Missing JDK, Gradle, Android SDK, Rust, Tauri CLI, MSVC Build Tools and Linux WebKitGTK packages are detected and installed automatically on demand (or up front with `wonderwrap setup`).
 - **Remote URL or local `dist/`.** Point WonderWrap at a hosted URL, or let it run your `buildCommand` and embed the production build inside the app. Local apps work offline; remote apps always load the latest deploy.
 - **Branding with sensible defaults.** Drop in an `icon` and `splash` image (PNG, JPG, WebP, SVG…) and WonderWrap generates every density, `.ico` and `.icns`. Without one, a polished default icon is generated from your theme colours.
+- **Interactive terminal dashboard.** `wonderwrap tui` (alias `wonderwrap ui`) shows every target, which ones this host can build, their formats and live build logs — then builds, runs `doctor`/`setup`/`clean`, or walks you through creating a config, all from the keyboard. It is zero-dependency and works over SSH.
 - **Validated config with helpful errors.** Typos in option names get "Did you mean…?" suggestions before a single tool runs.
 - **Modular driver architecture.** Each target is a self-contained driver behind a small registry, usable from the programmatic API.
 - **One runtime dependency:** [`sharp`](https://sharp.pixelplumbing.com) for image processing.
@@ -237,7 +239,30 @@ Removes generated native projects, staged web assets and logs (`.wonderwrap/andr
 
 ### `wonderwrap tui`
 
-Opens an interactive dashboard in the terminal (needs a real TTY; also available as `wonderwrap ui`). Pick targets, toggle formats, and run builds, `doctor`, `setup` or `clean` without typing full commands. Build output streams live into a scrollable log pane. With no config in the folder, press `n` for a short new-project wizard. Use `wonderwrap build` in scripts and CI. Set `WONDERWRAP_ASCII=1` for plain ASCII symbols. Press `?` inside the TUI for the full key list.
+Opens a full-screen interactive dashboard in the terminal. It needs a real TTY for stdin and stdout and exits with code `2` otherwise, so scripts and CI should keep using `wonderwrap build`. Also available as `wonderwrap ui`; accepts `--cwd`, `--config` and `--no-color`.
+
+The dashboard lists every target in a stable order (Android, iOS, Windows, macOS, Linux), marks the ones your current OS can build, and preselects them. Each row shows its formats and status (`selected`, `unavailable • needs macOS`, …). The footer always shows the selected count, dry-run and auto-setup state, so you can see exactly what `b` will do. When no `wonderwrap.config.*` exists, the dashboard turns into a short onboarding screen with an `n` new-project wizard (name, package ID, version, hosted URL).
+
+| Dashboard key | Action |
+| ------------- | ------ |
+| `↑` / `↓`, `k` / `j` | Move between targets |
+| `Space` / `Enter` | Toggle the highlighted target (supported targets only) |
+| `←` / `→`, `h` / `l` | Cycle formats: `apk → aab → apk+aab`, `exe → msi → exe+msi`, `appimage → deb → rpm → … → appimage+deb+rpm` |
+| `a` | Select all buildable targets, or none |
+| `t` | Toggle dry run (shows the plan and tool status, builds and installs nothing) |
+| `u` | Toggle auto-setup (install missing toolchains on demand) |
+| `b` | Build the selected targets |
+| `d` | Run `doctor` for the selected targets |
+| `s` | Run `setup` for the selected targets |
+| `x` | Clean generated files (asks for `y`/`n` first; signing keys are kept) |
+| `n` | New-project wizard (only offered when there is no config) |
+| `r` | Reload the config from disk (e.g. after fixing a validation error) |
+| `?` | In-app help |
+| `q` | Quit |
+
+While a build runs, each target updates in place with a spinner, duration, artifact names and sizes; console output streams into a log panel that follows the tail. Use `↑`/`↓` or `PgUp`/`PgDn` to scroll, `Home`/`End` to jump and follow again, then `Enter`/`Esc` to return to the dashboard when the run finishes. A failure shows the error and hint above the logs; `Ctrl+C` quits immediately with exit code `130`. Long lists are clipped to the terminal size and every line is truncated to the terminal width, so resizing is safe.
+
+Colour is enabled automatically on a TTY and disabled with `--no-color` or `NO_COLOR`. Set `WONDERWRAP_ASCII=1` to replace Unicode glyphs and box/line characters with plain ASCII for limited consoles or screen readers. The TUI never writes outside the project's normal work/output directories and never uploads anything.
 
 ---
 
@@ -550,11 +575,13 @@ const summary = await build({
 console.log(summary.artifacts.map((a) => a.path));
 ```
 
+`build()` also accepts `targetFormats` (per-target format overrides, e.g. `{ android: ['apk', 'aab'], windows: ['exe', 'msi'] }`) and an `onProgress(event)` callback that receives `start`, `phase`, `target-start`, `target-done`, `target-failed`, `target-skipped` and `done` events — the terminal UI is built on the same events. To embed the TUI itself, call `runTui({ cwd, input, output, ... })`; it returns the exit code and accepts injected `buildFn`, `doctorFn`, `setupFn`, `cleanFn`, `initFn` and `loadConfigFn` for tests.
+
 Useful exports:
 
 - **Config:** `defineConfig`, `loadConfig`, `normalizeConfig`, `resolveConfigPath`, `expandTargets`, `resolveTargetFormats`, `normalizeFormats`, `CONFIG_FILENAMES`
 - **Build:** `build`, `hostDefaultTarget`, `hostName`, `prepareWeb`
-- **Commands:** `init`, `renderConfigSource`, `doctor`, `setup`, `clean`
+- **Commands:** `init`, `renderConfigSource`, `doctor`, `setup`, `clean`, `runTui`, `assertInteractive`
 - **Toolchains:** `ToolchainService`, `toolLabel`, `linuxDependencyCommands`
 - **Drivers:** `defaultRegistry`, `createDriverRegistry`, `BUILTIN_DRIVERS`, `androidDriver`, `iosDriver`, `windowsDriver`, `macosDriver`, `linuxDriver`, `generateAndroidProject`, `generateIosProject`, `generateDesktopProject`, `createTauriConfig`, `desktopBundleTargets`
 - **Assets:** `generateAndroidIcons`, `generateIosAssets`, `generateDesktopIcons`
@@ -602,7 +629,9 @@ await build({ targets: ['android'], registry });
 | Linux build reports missing libraries | Run the printed install command from `doctor`/`build`, or re-run as root so WonderWrap installs them. |
 | First desktop build is slow | Rust compiles Tauri and its dependencies once; rebuilds reuse the Cargo cache. |
 | Need a clean slate | `wonderwrap clean` (keeps signing keys), `wonderwrap clean --output` (also removes `wonderwrap-dist`), `wonderwrap clean --all` (removes `.wonderwrap`, including keys). |
-| Want to see what will happen first | `wonderwrap build all --dry-run` shows targets, skips, tool status and the planned output directory without touching files. |
+| Want to see what will happen first | `wonderwrap build all --dry-run` shows targets, skips, tool status and the planned output directory without touching files. In the TUI, press `t` to toggle dry run and `b` to preview the plan for only the selected targets. |
+| `The interactive TUI needs a terminal` | Run `wonderwrap tui` directly in a terminal (stdin and stdout must be TTYs and `TERM` must not be `dumb`), or use `wonderwrap build` in scripts and CI. |
+| TUI glyphs look wrong in a limited console | Set `WONDERWRAP_ASCII=1` before launching, or pass `--no-color` for plain output. |
 
 Use `--verbose` for debug logging (resolved config, commands, tool paths).
 
@@ -621,7 +650,8 @@ src/
   assets.js               Icon/splash rendering (.png, .ico, .icns, Xcode assets)
   web.js                  Web build command + dist staging
   commands/               init, setup, doctor, clean
-  tui/                    Interactive terminal UI (state reducer, keys, renderer)
+  tui/                    Interactive terminal UI (keys.js decoder, state.js reducer,
+                          render.js screens, index.js runtime)
   drivers/                android, ios, desktop (Tauri), shared helpers, registry
   util/                   exec, fs, zip, download, prompt, colour
   help.js                 CLI help text

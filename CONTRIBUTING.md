@@ -35,6 +35,7 @@ To use your checkout from another project, run `npm link` in the repository and 
 - **Generated projects stay plain and readable.** Drivers under `src/drivers/` write normal Gradle / Xcode / Cargo projects. Keep generated projects free of runtime plugins or dependencies that are not strictly needed, and keep release output compact.
 - **Tests for every behaviour change.** Add or update tests in `test/`. Use `test/helpers.js` (`tempDir`, `makeConfig`, `makeDist`, stub runners) and avoid touching the network or real toolchains in tests.
 - **No unrelated reformatting.** Match the existing style (2-space indent, single quotes, semicolons, trailing commas in multiline literals).
+- **Keep the TUI dependency-free and testable.** Terminal logic belongs in `state.js` (pure reducer returning `{ state, effect }`), `render.js` (state → lines) and `keys.js` (byte chunks → key names); `index.js` only wires I/O and effects. New keys, screens or progress events need reducer tests in `test/tui-state.test.js`, render tests in `test/tui-render.test.js` and, when they touch terminal I/O, fake-TTY tests in `test/tui-runtime.test.js`.
 
 ### Layout
 
@@ -48,6 +49,7 @@ To use your checkout from another project, run `npm link` in the repository and 
 | `src/toolchains.js` | `ToolchainService`: detection (`check`), installation (`ensure`), Linux dependency mapping |
 | `src/web.js` | Running `web.buildCommand` and staging `web.dist` |
 | `src/assets.js` | Icon/splash rendering: Android densities, Xcode assets, `.ico`, `.icns` |
+| `src/tui/` | Interactive terminal UI: `keys.js` key decoder, `state.js` pure reducer, `render.js` screens and ANSI helpers, `index.js` runtime (`runTui`, `assertInteractive`) |
 | `src/drivers/` | Target drivers (`android.js`, `ios.js`, `desktop.js`), shared helpers and the registry |
 | `src/util/` | Process execution, file system helpers, zip extraction, downloads, prompts, colour parsing |
 | `src/index.js` / `src/index.d.ts` | Public programmatic API and TypeScript definitions |
