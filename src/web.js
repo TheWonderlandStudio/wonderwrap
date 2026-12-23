@@ -58,9 +58,12 @@ export async function prepareWeb({
   if (!stat.isDirectory()) {
     throw new BuildError(`"web.dist" must be a directory, but it points to a file: ${dist}`);
   }
-  if (!(await pathExists(path.join(dist, 'index.html')))) {
-    throw new BuildError(`No index.html was found in the web build directory: ${dist}`, {
-      hint: 'Point "web.dist" at your production build output (for example Vite\'s "dist" or Next.js\'s "out").',
+  const entry =
+    config.web.entry || config.web.index || config.web.entryFile || config.web.indexFile || config.web.entryPath || config.web.indexPath || config.web.main || 'index.html';
+  const entryPath = path.isAbsolute(entry) ? entry : path.join(dist, entry);
+  if (!(await pathExists(entryPath))) {
+    throw new BuildError(`No entry HTML file was found: ${entryPath}`, {
+      hint: 'Point "web.dist" at your production build output (for example Vite\'s "dist" or Next.js\'s "out"), or set "web.entry" to the HTML file to use.',
     });
   }
 

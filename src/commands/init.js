@@ -171,6 +171,8 @@ export async function init(options = {}) {
     url,
     dist,
     buildCommand,
+    entry,
+    index,
     icon,
     splash,
     splashBackground,
@@ -211,6 +213,7 @@ export async function init(options = {}) {
     url: url ?? null,
     dist: dist ?? null,
     buildCommand: buildCommand ?? undefined,
+    entry: entry ?? index ?? null,
     icon: icon ?? null,
     splash: splash ?? null,
     splashBackground: splashBackground ?? null,
@@ -272,6 +275,12 @@ export async function init(options = {}) {
           defaultValue: defaultBuild,
         });
         if (!answers.buildCommand) answers.buildCommand = null;
+        if (answers.entry === null || answers.entry === undefined) {
+          answers.entry = await p.ask('Entry HTML file in the build folder (optional, press Enter for index.html)', {
+            defaultValue: '',
+          });
+          if (!answers.entry) answers.entry = null;
+        }
       }
 
       answers.icon =
@@ -306,7 +315,11 @@ export async function init(options = {}) {
     web:
       answers.mode === 'url'
         ? { url: answers.url }
-        : { dist: answers.dist, ...(answers.buildCommand ? { buildCommand: answers.buildCommand } : {}) },
+        : {
+            dist: answers.dist,
+            ...(answers.buildCommand ? { buildCommand: answers.buildCommand } : {}),
+            ...(answers.entry ? { entry: answers.entry } : {}),
+          },
   };
   if (answers.icon) raw.icon = answers.icon;
   if (answers.splash) {

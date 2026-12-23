@@ -26,6 +26,9 @@ export interface WebDistConfig {
   dist: string;
   /** Optional shell command run before packaging (for example "npm run build"). */
   buildCommand?: string;
+  /** Optional entry HTML file inside the build folder (defaults to index.html). */
+  entry?: string;
+  index?: string;
 }
 
 export interface ThemeConfig {
@@ -306,6 +309,8 @@ export interface InitOptions {
   url?: string;
   dist?: string;
   buildCommand?: string;
+  entry?: string;
+  index?: string;
   icon?: string;
   splash?: string;
   splashBackground?: string;

@@ -185,8 +185,8 @@ test('interactive init defaults to the dist mode when a build folder exists', as
   const dir = await tempDir(t);
   await writeFile(path.join(dir, 'package.json'), JSON.stringify({ name: 'vite-site', scripts: { build: 'vite build' } }));
   await writeFile(path.join(dir, 'dist', 'index.html'), '<html></html>');
-  // name, packageId, version, mode, dist, buildCommand, icon, splash
-  const scripted = ['', '', '', '', '', '', '', '']; // accept every default
+  // name, packageId, version, mode, dist, buildCommand, entry, icon, splash
+  const scripted = ['', '', '', '', '', '', '', '', '']; // accept every default
   const prompter = {
     async ask(question, { defaultValue = '', validate, transform } = {}) {
       let value = scripted.shift();

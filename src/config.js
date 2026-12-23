@@ -432,7 +432,7 @@ export function normalizeConfig(rawInput, { baseDir = process.cwd() } = {}) {
   }
   const webRaw = typeof raw.web === 'string' ? (/^https?:\/\//i.test(raw.web) ? { url: raw.web } : { dist: raw.web }) : raw.web;
   if (!isPlainObject(webRaw)) fail('web', 'must be an object like { url: "https://..." } or { dist: "./dist" }.');
-  assertKnownKeys(webRaw, ['url', 'dist', 'buildCommand'], 'web');
+  assertKnownKeys(webRaw, ['url', 'dist', 'buildCommand', 'entry', 'index', 'entryFile', 'indexFile', 'entryPath', 'indexPath', 'main'], 'web');
   const hasUrl = webRaw.url !== undefined && webRaw.url !== null;
   const hasDist = webRaw.dist !== undefined && webRaw.dist !== null;
   if (hasUrl === hasDist) fail('web', 'must define exactly one of "url" (remote web app) or "dist" (local production build).');
@@ -449,6 +449,10 @@ export function normalizeConfig(rawInput, { baseDir = process.cwd() } = {}) {
     if (!['http:', 'https:'].includes(parsed.protocol)) fail('web.url', 'must use http or https.');
     if (parsed.username || parsed.password) fail('web.url', 'must not contain embedded credentials.');
     if (webRaw.buildCommand !== undefined) fail('web.buildCommand', 'is only supported when "web.dist" is used.');
+    const entryKeys = ['entry', 'index', 'entryFile', 'indexFile', 'entryPath', 'indexPath', 'main'];
+    for (const key of entryKeys) {
+      if (webRaw[key] !== undefined) fail(`web.${key}`, 'is only supported when "web.dist" is used.');
+    }
     web = { mode: 'url', url: parsed.href, dist: null, buildCommand: null };
   } else {
     if (typeof webRaw.dist !== 'string' || !webRaw.dist.trim()) fail('web.dist', 'must be a directory path.');
@@ -472,7 +476,29 @@ export function normalizeConfig(rawInput, { baseDir = process.cwd() } = {}) {
       }
       buildCommand = webRaw.buildCommand.trim();
     }
+    const entryKeys = ['entry', 'index', 'entryFile', 'indexFile', 'entryPath', 'indexPath', 'main'];
+    let entryKey = null;
+    let entryRaw = null;
+    for (const key of entryKeys) {
+      if (webRaw[key] !== undefined && webRaw[key] !== null) {
+        entryKey = key;
+        entryRaw = webRaw[key];
+        break;
+      }
+    }
+    let entry = null;
+    if (entryRaw !== null) {
+      if (typeof entryRaw !== 'string' || !entryRaw.trim()) {
+        fail(`web.${entryKey}`, 'must be a path to an HTML file, for example "index.html".');
+      }
+      entry = path.resolve(dist, entryRaw.trim());
+    }
     web = { mode: 'dist', url: null, dist, buildCommand };
+    if (entry) {
+      web.entry = entry;
+      web.index = entry;
+      if (entryKey && entryKey !== 'entry' && entryKey !== 'index') web[entryKey] = entry;
+    }
   }
 
   const android = normalizeAndroid(raw.android, version, baseDir);
