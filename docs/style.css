@@ -745,6 +745,7 @@ button { font: inherit; }
 }
 .callout strong { color: var(--black); }
 .callout code { font-family: var(--mono); font-size: 0.9em; }
+.callout a { color: var(--black); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
 /* TUI section */
 .tui-layout {

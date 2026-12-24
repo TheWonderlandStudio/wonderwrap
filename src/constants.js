@@ -1,5 +1,5 @@
 export const PACKAGE_NAME = 'wonderwrap';
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 export const PACKAGE_ID_RE = /^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+$/;
 export const VERSION_RE = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;

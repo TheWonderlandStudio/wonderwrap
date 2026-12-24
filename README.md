@@ -265,7 +265,7 @@ While a build runs, each target updates in place with a spinner, duration, artif
 The interface follows [The Wonderland Studio](https://thewonderlandstudio.pages.dev/) look: a strict black-and-white palette with no colour hues, bold uppercase section labels, and inverse-video white "pills" for the wordmark, active keys and selected state. On colour terminals the same monochrome styling is emitted as bold, underline and inverse ANSI codes; pass `--no-color` or set `NO_COLOR` for plain text. Set `WONDERWRAP_ASCII=1` to replace Unicode glyphs and line characters with plain ASCII for limited consoles or screen readers.
 
 ```text
- WONDERWRAP  v0.1.0  •  Dashboard                            Windows • Node v24.16.0
+ WONDERWRAP  v0.1.1  •  Dashboard                            Windows • Node v24.16.0
 ────────────────────────────────────────────────────────────────────────────────────
   My App  •  com.example.myapp  •  v1.0.0
   TARGETS   ↑↓ move • space toggle • ←→ formats
@@ -689,7 +689,7 @@ npm run smoke            # CLI --help
 
 The site lives in `docs/` as plain static HTML/CSS/JS with no build step, styled to match [The Wonderland Studio](https://thewonderlandstudio.pages.dev/). It is not deployed automatically. Host the `docs/` folder on any static host, or preview it locally.
 
-- **Pages:** `index.html` (home), `docs.html` (documentation), `demo.html` (in-browser demo). The demo has two sections: a build terminal and a preview browser. Load the built-in sample, drop in HTML files or a folder, unpack a ZIP archive locally, or fetch a public GitHub repo via jsDelivr, then preview it in a sandboxed frame. In the terminal, `wonderwrap build apk`, `wonderwrap build exe` and `wonderwrap build zip` build real download files on your device. ZIP checksums run on `wonderwrap-pack.wasm`, APK signing uses WebCrypto, and no file leaves the browser. The demo assets are `wonderwrap-apk-template.bin`, `wonderwrap-exe-launcher.bin` and `wonderwrap-pack.wasm`.
+- **Pages:** `index.html` (home), `docs.html` (documentation), `demo.html` (in-browser demo). The demo has two sections: a build terminal and a preview browser. Load the built-in sample, drop in HTML files or a folder, unpack a ZIP archive locally, or fetch a public GitHub repo via jsDelivr, then preview it in a sandboxed frame. In the terminal, `wonderwrap build apk`, `wonderwrap build exe` and `wonderwrap build zip` build real download files on your device. Those commands are demo only; the draft buttons also show the real npm and CLI commands to run on your computer. ZIP checksums run on `wonderwrap-pack.wasm`, APK signing uses WebCrypto, and no file leaves the browser. Demo APKs are signed with a public demo key and always use package `dev.wonderwrap.demo` and label `WonderWrap Demo`, so use the CLI for store releases. The portable EXE is a single-file launcher that serves the site on localhost and opens it in an Edge app window on Windows 10 or 11. The demo assets are `wonderwrap-apk-template.bin`, `wonderwrap-exe-launcher.bin` and `wonderwrap-pack.wasm`.
 - **Local preview:** run `npx serve docs` (or `python -m http.server --directory docs 8080`) and open the printed URL.
 
 `docs/` is excluded from the npm tarball (see `files` in `package.json`).

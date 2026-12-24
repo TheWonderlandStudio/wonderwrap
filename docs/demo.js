@@ -1148,7 +1148,8 @@
         var apk = await buildApi.buildApk(apkTemplate, files);
         var apkName = base + '-1.0.0.apk';
         termLine('ok', 'Built ' + apkName + ' (' + formatBytes(apk.length) + ')');
-        termLine('dim', '  Install it on Android 7.0 or newer. It is signed with the WonderWrap demo key.');
+        termLine('dim', '  Install it on Android 7.0 or newer. Package dev.wonderwrap.demo, label WonderWrap Demo, signed with the public demo key.');
+        termLine('dim', '  Use the CLI for store signing and a real package ID.');
         termDownload(apk, apkName, 'application/vnd.android.package-archive');
         builtOk = true;
       } else if (kind === 'exe') {
@@ -1158,7 +1159,7 @@
         var exe = await buildApi.buildExe(exeTemplate, files);
         var exeName = base + '-1.0.0-portable.exe';
         termLine('ok', 'Built ' + exeName + ' (' + formatBytes(exe.length) + ')');
-        termLine('dim', '  Run it on Windows 10 or 11. It opens the site in an Edge app window.');
+        termLine('dim', '  Run it on Windows 10 or 11. This portable launcher opens the site in an Edge app window.');
         termDownload(exe, exeName, 'application/vnd.microsoft.portable-executable');
         builtOk = true;
       } else {
@@ -1176,7 +1177,13 @@
       building = false;
       if (termRun) termRun.disabled = false;
       if (builtOk) {
-        termLine('dim', '  Browser build done. Real CLI build on your computer: npm install --save-dev wonderwrap, then npx wonderwrap build android -f apk,aab');
+        if (kind === 'apk') {
+          termLine('dim', '  Real CLI on your computer: npm install --save-dev wonderwrap, then npx wonderwrap build android -f apk,aab');
+        } else if (kind === 'exe') {
+          termLine('dim', '  Real CLI on your computer: npm install --save-dev wonderwrap, then npx wonderwrap build windows -f exe,msi');
+        } else {
+          termLine('dim', '  For native installers, run the WonderWrap CLI on your computer: npm install --save-dev wonderwrap, then npx wonderwrap build all --yes');
+        }
       }
       termGap();
     }
@@ -1209,7 +1216,7 @@
     termLine('', '  clear                     Clear the terminal');
     termGap();
     termLine('', 'Real CLI on your computer:');
-    termLine('', '  npm install wonderwrap              Install the published package');
+    termLine('', '  npm install --save-dev wonderwrap   Install the published package');
     termLine('', '  npx wonderwrap init                 Create wonderwrap.config.mjs');
     termLine('', '  npx wonderwrap doctor               Check toolchains');
     termLine('', '  npx wonderwrap build android -f apk,aab');
@@ -1217,7 +1224,8 @@
     termLine('', '  npx wonderwrap build all --yes      Build every target this host supports');
     termLine('', '  npx wonderwrap tui                  Full-screen terminal dashboard');
     termGap();
-    termLine('dim', 'The browser demo builds APK, EXE and ZIP. For AAB, MSI, IPA, DMG, AppImage, DEB and RPM, run the WonderWrap CLI in your project.');
+    termLine('dim', 'Demo limits: APKs use a public demo key and fixed package dev.wonderwrap.demo with label WonderWrap Demo. Do not publish them to app stores.');
+    termLine('dim', 'The portable EXE opens the site in an Edge app window. For AAB, MSI, IPA, DMG, AppImage, DEB and RPM, run the WonderWrap CLI in your project.');
   }
 
   function parseCommand(raw) {
@@ -1367,9 +1375,9 @@
 
   async function bootTerminal() {
     if (!termOut) return;
-    termLine('dim', 'WonderWrap demo terminal · v0.1.0');
+    termLine('dim', 'WonderWrap demo terminal · v0.1.1');
     termLine('dim', 'Build a real APK, EXE or ZIP from the preview on the right.');
-    termLine('dim', 'Real CLI on your computer: npm install wonderwrap · npx wonderwrap init · npx wonderwrap build apk');
+    termLine('dim', 'Real CLI on your computer: npm install --save-dev wonderwrap · npx wonderwrap init · npx wonderwrap build android -f apk,aab');
     termLine('');
     if (buildApi && typeof buildApi.initWasm === 'function') {
       try {
